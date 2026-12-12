@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using CrispCalc.Core;
+using CrispCalc.Infrastructure;
 
 namespace CrispCalc.ViewModels;
 
@@ -11,13 +12,15 @@ public enum CalculatorMode
     Programmer,
     Graph,
     Converter,
-    DateCalculation
+    DateCalculation,
+    Settings
 }
 
 public sealed class CalculatorViewModel : ObservableObject
 {
     private readonly CalculatorEngine _engine = new();
     private readonly ProgrammerEngine _prog = new();
+    private readonly DefaultCalculatorService _defaultCalc = new();
     private string _display = "0";
     private string _expression = "";
     private string _errorMessage = "";
@@ -33,6 +36,9 @@ public sealed class CalculatorViewModel : ObservableObject
     private string _octDisplay = "0";
     private string _binDisplay = "0";
     private long _progValue;
+    private bool _isDefaultCalcReplacementEnabled;
+    private bool _removeWindowsCalculatorApp;
+    private string _settingsStatusMessage = "";
 
     public CalculatorViewModel()
     {
@@ -59,6 +65,12 @@ public sealed class CalculatorViewModel : ObservableObject
         PasteCommand = new RelayCommand(PasteFromClipboard);
         SetModeCommand = new RelayCommand(p => SetMode(ParseMode(p?.ToString())));
         ToggleSecondFunctionCommand = new RelayCommand(() => IsSecondFunction = !IsSecondFunction);
+        OpenSettingsCommand = new RelayCommand(OpenSettings);
+        BackFromSettingsCommand = new RelayCommand(() => SetMode(CalculatorMode.Standard));
+        EnableDefaultCalcReplacementCommand = new RelayCommand(EnableDefaultCalcReplacement);
+        DisableDefaultCalcReplacementCommand = new RelayCommand(DisableDefaultCalcReplacement);
+        RefreshDefaultCalcStatusCommand = new RelayCommand(RefreshDefaultCalcStatus);
+        RefreshDefaultCalcStatus();
         ToggleCompactOverlayCommand = new RelayCommand(ToggleCompactOverlay);
         InsertConstantCommand = new RelayCommand(p => InsertConstant(p?.ToString() ?? ""));
         ParenthesisCommand = new RelayCommand(p => InsertParenthesis(p?.ToString() ?? ""));
@@ -86,6 +98,24 @@ public sealed class CalculatorViewModel : ObservableObject
     public string AngleModeLabel { get => _angleModeLabel; private set => SetProperty(ref _angleModeLabel, value); }
     public bool IsAlwaysOnTop { get => _isAlwaysOnTop; set => SetProperty(ref _isAlwaysOnTop, value); }
 
+    public bool IsDefaultCalcReplacementEnabled
+    {
+        get => _isDefaultCalcReplacementEnabled;
+        private set => SetProperty(ref _isDefaultCalcReplacementEnabled, value);
+    }
+
+    public bool RemoveWindowsCalculatorApp
+    {
+        get => _removeWindowsCalculatorApp;
+        set => SetProperty(ref _removeWindowsCalculatorApp, value);
+    }
+
+    public string SettingsStatusMessage
+    {
+        get => _settingsStatusMessage;
+        private set => SetProperty(ref _settingsStatusMessage, value);
+    }
+
     public CalculatorMode Mode
     {
         get => _mode;
@@ -99,6 +129,7 @@ public sealed class CalculatorViewModel : ObservableObject
                 Raise(nameof(IsGraphMode));
                 Raise(nameof(IsConverterMode));
                 Raise(nameof(IsDateCalculationMode));
+                Raise(nameof(IsSettingsMode));
                 Raise(nameof(ModeTitle));
                 Raise(nameof(IsBitKeypadVisible));
                 Raise(nameof(IsProgrammerKeypadVisible));
@@ -112,6 +143,7 @@ public sealed class CalculatorViewModel : ObservableObject
     public bool IsGraphMode => Mode == CalculatorMode.Graph;
     public bool IsConverterMode => Mode == CalculatorMode.Converter;
     public bool IsDateCalculationMode => Mode == CalculatorMode.DateCalculation;
+    public bool IsSettingsMode => Mode == CalculatorMode.Settings;
     public string ModeTitle => Mode switch
     {
         CalculatorMode.Scientific => "Wissenschaftlich",
@@ -119,6 +151,7 @@ public sealed class CalculatorViewModel : ObservableObject
         CalculatorMode.Graph => "Grafik",
         CalculatorMode.Converter => SelectedCategory?.Name ?? "Umrechner",
         CalculatorMode.DateCalculation => "Datumsberechnung",
+        CalculatorMode.Settings => "Einstellungen",
         _ => "Standard"
     };
 
@@ -213,6 +246,11 @@ public sealed class CalculatorViewModel : ObservableObject
     public RelayCommand PasteCommand { get; }
     public RelayCommand SetModeCommand { get; }
     public RelayCommand ToggleSecondFunctionCommand { get; }
+    public RelayCommand OpenSettingsCommand { get; }
+    public RelayCommand BackFromSettingsCommand { get; }
+    public RelayCommand EnableDefaultCalcReplacementCommand { get; }
+    public RelayCommand DisableDefaultCalcReplacementCommand { get; }
+    public RelayCommand RefreshDefaultCalcStatusCommand { get; }
     public RelayCommand ToggleCompactOverlayCommand { get; }
     public RelayCommand InsertConstantCommand { get; }
     public RelayCommand ParenthesisCommand { get; }
@@ -752,7 +790,58 @@ public sealed class CalculatorViewModel : ObservableObject
     }
 
     private bool TryParseDisplay(out decimal value) => decimal.TryParse(Display.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out value);
-    private static CalculatorMode ParseMode(string? value) => value?.ToLowerInvariant() switch { "scientific" or "wissenschaftlich" => CalculatorMode.Scientific, _ => CalculatorMode.Standard };
+    
+    public void OpenSettings()
+    {
+        RefreshDefaultCalcStatus();
+        SetMode(CalculatorMode.Settings);
+    }
+
+    public void RefreshDefaultCalcStatus()
+    {
+        try
+        {
+            IsDefaultCalcReplacementEnabled = _defaultCalc.IsRegisteredAsDefaultCalc();
+            SettingsStatusMessage = IsDefaultCalcReplacementEnabled
+                ? "CrispCalc ist aktuell als Standard für „calc“ / Rechner-Taste registriert."
+                : "Der Windows-Standardrechner ist aktuell aktiv.";
+        }
+        catch (Exception ex)
+        {
+            SettingsStatusMessage = "Status konnte nicht gelesen werden: " + ex.Message;
+        }
+    }
+
+    public void EnableDefaultCalcReplacement()
+    {
+        try
+        {
+            _defaultCalc.EnableDefaultCalcReplacement(RemoveWindowsCalculatorApp);
+            RefreshDefaultCalcStatus();
+            SettingsStatusMessage = IsDefaultCalcReplacementEnabled
+                ? "CrispCalc ist jetzt als Standard-Rechner registriert (Win+R → calc, Rechner-Taste)."
+                : "Registrierung ausgeführt. Status bitte prüfen.";
+        }
+        catch (Exception ex)
+        {
+            SettingsStatusMessage = "Aktivierung fehlgeschlagen: " + ex.Message;
+        }
+    }
+
+    public void DisableDefaultCalcReplacement()
+    {
+        try
+        {
+            _defaultCalc.DisableDefaultCalcReplacement(restoreWindowsCalculatorApp: RemoveWindowsCalculatorApp);
+            RefreshDefaultCalcStatus();
+            SettingsStatusMessage = "Windows-Standard wurde wiederhergestellt (CrispCalc-Registrierung entfernt).";
+        }
+        catch (Exception ex)
+        {
+            SettingsStatusMessage = "Wiederherstellung fehlgeschlagen: " + ex.Message;
+        }
+    }
+private static CalculatorMode ParseMode(string? value) => value?.ToLowerInvariant() switch { "scientific" or "wissenschaftlich" => CalculatorMode.Scientific, _ => CalculatorMode.Standard };
     private static string SymbolForOperator(string op) => op switch { "*" => "×", "/" => "÷", "-" => "−", "+" => "+", "^" => "^", _ => op };
     private static string FormatExpressionForDisplay(string expr) => expr.Replace("*", " × ").Replace("/", " ÷ ").Replace("  ", " ").Trim();
     private static string NormalizeExpression(string expr) => expr.Trim();

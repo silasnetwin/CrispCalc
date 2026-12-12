@@ -249,6 +249,13 @@ public partial class MainWindow : Window
         ApplyModeWindowSize();
     }
 
+    private void Settings_Click(object sender, RoutedEventArgs e)
+    {
+        _vm.OpenSettings();
+        ModePopup.IsOpen = false;
+        ApplyModeWindowSize();
+    }
+
     private void ApplyModeWindowSize()
     {
         if (_vm.IsCompactOverlay) return;

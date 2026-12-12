@@ -172,6 +172,20 @@
                                     <TextBlock Grid.Column="1" Text="Datumsberechnung" VerticalAlignment="Center" />
                                 </Grid>
                             </Button>
+
+                            <Separator Margin="6,4" />
+                            <Button Style="{StaticResource ModeMenuItemStyle}" Click="Settings_Click" HorizontalContentAlignment="Stretch">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsSettingsMode}" Value="True"><Setter Property="Background" Value="#4CC2FF"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE713;" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Einstellungen" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
                         </StackPanel>
                     </ScrollViewer>
                 </Border>
@@ -242,6 +256,9 @@
                             <Setter Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsDateCalculationMode}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsSettingsMode}" Value="True">
                             <Setter Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
                     </Style.Triggers>
@@ -353,6 +370,9 @@
                         <DataTrigger Binding="{Binding IsDateCalculationMode}" Value="True">
                             <Setter Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
+                        <DataTrigger Binding="{Binding IsSettingsMode}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
                     </Style.Triggers>
                 </Style>
             </Grid.Style>
@@ -387,6 +407,9 @@
                             <Setter Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsGraphMode}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsSettingsMode}" Value="True">
                             <Setter Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
                     </Style.Triggers>
@@ -458,6 +481,9 @@
                                 <DataTrigger Binding="{Binding IsGraphMode}" Value="True">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
+                                <DataTrigger Binding="{Binding IsSettingsMode}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </Grid.Style>
@@ -507,6 +533,9 @@
                                     <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding IsDateCalculationMode}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsSettingsMode}" Value="True">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
                             </Style.Triggers>
@@ -977,6 +1006,60 @@
                         <TextBlock Text="Ergebnis" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,8,0,4" />
                         <TextBlock Text="{Binding DateResultText}" FontSize="20" TextWrapping="Wrap" />
                     </StackPanel>
+                </Grid>
+
+                <!-- Settings mode -->
+                <Grid Grid.Column="1">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSettingsMode}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="8,4,8,8" MaxWidth="760">
+                            <Button Style="{StaticResource MemoryButtonStyle}" HorizontalAlignment="Left" Command="{Binding BackFromSettingsCommand}" Margin="0,0,0,14" Padding="8,6">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72B;" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Zurück" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <TextBlock Text="Einstellungen" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,18" />
+
+                            <Border Background="#FF242424" BorderBrush="{StaticResource BorderBrushColor}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="Windows-Integration" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                    <TextBlock Text="Mache CrispCalc zum Standard für „calc“ (Win + R) und die Rechner-Taste." Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,14" />
+
+                                    <Border Background="#FF1C1C1C" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                                        <StackPanel>
+                                            <TextBlock Text="Status" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                                            <TextBlock Text="{Binding SettingsStatusMessage}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <CheckBox Content="Vorinstallierte Windows-Rechner-App (UWP) für diesen Benutzer entfernen (optional, wiederherstellbar)"
+                                              IsChecked="{Binding RemoveWindowsCalculatorApp}"
+                                              Foreground="{StaticResource TextPrimaryBrush}"
+                                              Margin="0,0,0,14" />
+
+                                    <WrapPanel>
+                                        <Button Style="{StaticResource EqualsButtonStyle}" Content="Als Standard-Rechner aktivieren" Command="{Binding EnableDefaultCalcReplacementCommand}" Padding="14,10" Margin="0,0,8,8" MinWidth="220" />
+                                        <Button Style="{StaticResource OpButtonStyle}" Content="Windows-Standard wiederherstellen" Command="{Binding DisableDefaultCalcReplacementCommand}" Padding="14,10" Margin="0,0,8,8" MinWidth="220" />
+                                        <Button Style="{StaticResource MemoryButtonStyle}" Content="Status aktualisieren" Command="{Binding RefreshDefaultCalcStatusCommand}" Padding="14,10" Margin="0,0,0,8" />
+                                    </WrapPanel>
+
+                                    <TextBlock Text="Hinweis: Die UWP-Entfernung/Wiederherstellung nutzt PowerShell (Appx) und kann einige Sekunden dauern. Die Änderung gilt für den aktuellen Benutzer (kein Admin nötig)."
+                                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
                 </Grid>
             <!-- History panel -->
             <Border x:Name="HistoryPanel" Grid.Column="1" Width="240" Margin="8,0,0,0"
