@@ -1049,7 +1049,7 @@
                             </Style.Triggers>
                         </Style>
                     </Grid.Style>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
                         <Grid>
                             <StackPanel Margin="10,4,10,8">
                             <Button Style="{StaticResource MemoryButtonStyle}" HorizontalAlignment="Left" Command="{Binding BackFromSettingsCommand}" Margin="0,0,0,14" Padding="8,6">
@@ -1148,3 +1148,4 @@
         </Grid>
     </Grid>
 </Window>
+
