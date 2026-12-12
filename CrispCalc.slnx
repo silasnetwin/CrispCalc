@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CrispCalc.Core/CrispCalc.Core.csproj" />
+    <Project Path="src/CrispCalc/CrispCalc.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CrispCalc.Core.Tests/CrispCalc.Core.Tests.csproj" />
+  </Folder>
+</Solution>
