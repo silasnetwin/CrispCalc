@@ -4,33 +4,31 @@ using Microsoft.Win32;
 
 namespace CrispCalc.Infrastructure;
 
+public sealed class DefaultCalculatorStatus
+{
+    public bool IsDefaultCalc { get; init; }
+    public bool IsWindowsCalculatorInstalled { get; init; }
+    public string InstalledExePath { get; init; } = string.Empty;
+    public string StatusText => IsDefaultCalc ? "Aktiv: CrispCalc ersetzt calc.exe" : "Standard: Windows-Rechner";
+}
+
 public sealed class DefaultCalculatorService
 {
-    private const string AppName = "CrispCalc";
-    private const string AppDescription = "Ultra-lightweight Windows 11 Calculator";
-
-    private static string InstallDir => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Programs", AppName);
-
-    private static string InstalledExePath => Path.Combine(InstallDir, AppName + ".exe");
-
-    private static string StartMenuShortcutPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        @"Microsoft\Windows\Start Menu\Programs", AppName + ".lnk");
-
-    private static string UninstallRegistryKeyPath => @"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + AppName;
     private static string CalcAppPathsKeyPath => @"Software\Microsoft\Windows\CurrentVersion\App Paths\calc.exe";
+    private static string CrispCalcAppPathsKeyPath => @"Software\Microsoft\Windows\CurrentVersion\App Paths\CrispCalc.exe";
     private static string AppKey18Path => @"Software\Microsoft\Windows\CurrentVersion\Explorer\AppKey\18";
 
-    public static string GetCurrentExePath()
+    public DefaultCalculatorStatus GetStatus()
     {
-        return Environment.ProcessPath
-            ?? Process.GetCurrentProcess().MainModule?.FileName
-            ?? throw new InvalidOperationException("Executable-Pfad konnte nicht ermittelt werden.");
+        var isDefault = IsRegisteredAsDefaultCalc();
+        var uwpInstalled = IsWindowsCalculatorInstalled();
+        return new DefaultCalculatorStatus
+        {
+            IsDefaultCalc = isDefault,
+            IsWindowsCalculatorInstalled = uwpInstalled,
+            InstalledExePath = App.InstalledExePath
+        };
     }
-
-    public string GetStableExePath() => File.Exists(InstalledExePath) ? InstalledExePath : GetCurrentExePath();
 
     public bool IsRegisteredAsDefaultCalc()
     {
@@ -41,8 +39,8 @@ public sealed class DefaultCalculatorService
             if (string.IsNullOrWhiteSpace(value)) return false;
 
             var normalized = value.Trim().Trim('"');
-            var current = GetCurrentExePath();
-            var installed = InstalledExePath;
+            var current = App.GetCurrentExePath();
+            var installed = App.InstalledExePath;
             return PathsEqual(normalized, current) || PathsEqual(normalized, installed);
         }
         catch
@@ -51,15 +49,35 @@ public sealed class DefaultCalculatorService
         }
     }
 
-    public void EnableDefaultCalcReplacement(bool removeWindowsCalculatorApp)
+    public bool IsWindowsCalculatorInstalled()
     {
-        var exePath = EnsureInstalledExe();
+        try
+        {
+            var output = RunPowerShellCapture("(Get-AppxPackage Microsoft.WindowsCalculator | Measure-Object).Count");
+            return int.TryParse(output.Trim(), out var count) && count > 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public void SetAsDefaultCalculator(bool removeOriginalApp)
+    {
+        var exePath = App.InstallSelf();
 
         using (var key = Registry.CurrentUser.CreateSubKey(CalcAppPathsKeyPath))
         {
             if (key is null) throw new InvalidOperationException("App-Paths-Registry-Schlüssel konnte nicht erstellt werden.");
             key.SetValue(string.Empty, exePath);
-            key.SetValue("Path", Path.GetDirectoryName(exePath) ?? InstallDir);
+            key.SetValue("Path", Path.GetDirectoryName(exePath) ?? App.InstallDir);
+        }
+
+        using (var key = Registry.CurrentUser.CreateSubKey(CrispCalcAppPathsKeyPath))
+        {
+            if (key is null) throw new InvalidOperationException("App-Paths-Registry-Schlüssel konnte nicht erstellt werden.");
+            key.SetValue(string.Empty, exePath);
+            key.SetValue("Path", Path.GetDirectoryName(exePath) ?? App.InstallDir);
         }
 
         using (var key = Registry.CurrentUser.CreateSubKey(AppKey18Path))
@@ -68,21 +86,29 @@ public sealed class DefaultCalculatorService
             key.SetValue("ShellExecute", exePath);
         }
 
-        // Also create/update start menu + uninstall entry for a stable install.
-        CreateStartMenuShortcut(exePath);
-        RegisterUninstallEntry(exePath);
-
-        if (removeWindowsCalculatorApp)
+        if (removeOriginalApp)
         {
-            TryRunPowerShell("Get-AppxPackage *windowscalculator* | Remove-AppxPackage");
+            RunPowerShellHidden("Get-AppxPackage *windowscalculator* | Remove-AppxPackage");
         }
     }
 
-    public void DisableDefaultCalcReplacement(bool restoreWindowsCalculatorApp)
+    public void RestoreWindowsDefault(bool reinstallOriginalApp)
     {
         try { Registry.CurrentUser.DeleteSubKeyTree(CalcAppPathsKeyPath, throwOnMissingSubKey: false); } catch { }
 
-        // Only remove ShellExecute if it points to CrispCalc.
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(CrispCalcAppPathsKeyPath, writable: false);
+            var current = key?.GetValue(string.Empty)?.ToString()?.Trim().Trim('"');
+            if (string.IsNullOrWhiteSpace(current)
+                || PathsEqual(current!, App.InstalledExePath)
+                || PathsEqual(current!, App.GetCurrentExePath()))
+            {
+                Registry.CurrentUser.DeleteSubKeyTree(CrispCalcAppPathsKeyPath, throwOnMissingSubKey: false);
+            }
+        }
+        catch { }
+
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(AppKey18Path, writable: true);
@@ -90,111 +116,65 @@ public sealed class DefaultCalculatorService
             if (!string.IsNullOrWhiteSpace(current))
             {
                 var normalized = current.Trim().Trim('"');
-                if (PathsEqual(normalized, GetCurrentExePath()) || PathsEqual(normalized, InstalledExePath))
+                if (PathsEqual(normalized, App.GetCurrentExePath()) || PathsEqual(normalized, App.InstalledExePath))
                     key?.DeleteValue("ShellExecute", throwOnMissingValue: false);
             }
         }
         catch { }
 
-        if (restoreWindowsCalculatorApp)
+        if (reinstallOriginalApp)
         {
-            TryRunPowerShell("Get-AppxPackage -AllUsers *windowscalculator* | ForEach-Object { Add-AppxPackage -DisableDevelopmentMode -Register \"$($_.InstallLocation)\\AppXManifest.xml\" }");
+            RunPowerShellHidden("Get-AppxPackage -AllUsers *windowscalculator* | ForEach-Object { Add-AppxPackage -DisableDevelopmentMode -Register \"$($_.InstallLocation)\\AppXManifest.xml\" }");
         }
     }
 
-    private static string EnsureInstalledExe()
-    {
-        var sourceExe = GetCurrentExePath();
-        Directory.CreateDirectory(InstallDir);
-
-        var targetExe = InstalledExePath;
-        if (!string.Equals(Path.GetFullPath(sourceExe), Path.GetFullPath(targetExe), StringComparison.OrdinalIgnoreCase))
-        {
-            File.Copy(sourceExe, targetExe, overwrite: true);
-        }
-
-        return targetExe;
-    }
-
-    private static void CreateStartMenuShortcut(string targetExe)
-    {
-        var shortcutDir = Path.GetDirectoryName(StartMenuShortcutPath);
-        if (!string.IsNullOrEmpty(shortcutDir))
-            Directory.CreateDirectory(shortcutDir);
-
-        var shellType = Type.GetTypeFromProgID("WScript.Shell")
-            ?? throw new InvalidOperationException("WScript.Shell ist nicht verfügbar.");
-        dynamic shell = Activator.CreateInstance(shellType)
-            ?? throw new InvalidOperationException("WScript.Shell konnte nicht erstellt werden.");
-        try
-        {
-            dynamic shortcut = shell.CreateShortcut(StartMenuShortcutPath);
-            shortcut.TargetPath = targetExe;
-            shortcut.WorkingDirectory = Path.GetDirectoryName(targetExe);
-            shortcut.Description = AppDescription;
-            shortcut.IconLocation = targetExe + ",0";
-            shortcut.Save();
-        }
-        finally
-        {
-            System.Runtime.InteropServices.Marshal.FinalReleaseComObject(shell);
-        }
-    }
-
-    private static void RegisterUninstallEntry(string targetExe)
-    {
-        using var key = Registry.CurrentUser.CreateSubKey(UninstallRegistryKeyPath);
-        if (key is null) return;
-
-        var fileInfo = new FileInfo(targetExe);
-        var estimatedSizeKb = (int)Math.Max(1, fileInfo.Length / 1024);
-
-        key.SetValue("DisplayName", AppName);
-        key.SetValue("DisplayVersion", "1.0.0");
-        key.SetValue("Publisher", "Silas");
-        key.SetValue("DisplayIcon", targetExe);
-        key.SetValue("InstallLocation", InstallDir);
-        key.SetValue("UninstallString", "\"" + targetExe + "\" --uninstall");
-        key.SetValue("QuietUninstallString", "\"" + targetExe + "\" --uninstall");
-        key.SetValue("URLInfoAbout", "https://github.com/silasnetwin/CrispCalc");
-        key.SetValue("HelpLink", "https://github.com/silasnetwin/CrispCalc");
-        key.SetValue("NoModify", 1, RegistryValueKind.DWord);
-        key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
-        key.SetValue("EstimatedSize", estimatedSizeKb, RegistryValueKind.DWord);
-        key.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
-    }
-
-    private static void TryRunPowerShell(string command)
+    private static void RunPowerShellHidden(string command)
     {
         try
         {
             var psi = new ProcessStartInfo
             {
                 FileName = "powershell.exe",
-                Arguments = "-NoProfile -ExecutionPolicy Bypass -Command \"" + command.Replace("\"", "\\\"") + "\"",
+                Arguments = "-NoProfile -WindowStyle Hidden -Command \"" + command.Replace("\"", "\\\"") + "\"",
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true
             };
             using var p = Process.Start(psi);
-            p?.WaitForExit(30000);
+            p?.WaitForExit(45000);
+        }
+        catch { }
+    }
+
+    private static string RunPowerShellCapture(string command)
+    {
+        try
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                Arguments = "-NoProfile -WindowStyle Hidden -Command \"" + command.Replace("\"", "\\\"") + "\"",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            using var p = Process.Start(psi);
+            if (p is null) return string.Empty;
+            var output = p.StandardOutput.ReadToEnd();
+            p.WaitForExit(15000);
+            return output;
         }
         catch
         {
-            // best-effort
+            return string.Empty;
         }
     }
 
     private static bool PathsEqual(string a, string b)
     {
-        try
-        {
-            return string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase);
-        }
-        catch
-        {
-            return string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
-        }
+        try { return string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase); }
+        catch { return string.Equals(a, b, StringComparison.OrdinalIgnoreCase); }
     }
 }

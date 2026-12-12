@@ -1033,29 +1033,41 @@
 
                             <Border Background="#FF242424" BorderBrush="{StaticResource BorderBrushColor}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,12">
                                 <StackPanel>
-                                    <TextBlock Text="Windows-Integration" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
-                                    <TextBlock Text="Mache CrispCalc zum Standard für „calc“ (Win + R) und die Rechner-Taste." Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,14" />
+                                    <TextBlock Text="Windows-Standardrechner" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
 
-                                    <Border Background="#FF1C1C1C" CornerRadius="8" Padding="12" Margin="0,0,0,10">
-                                        <StackPanel>
-                                            <TextBlock Text="Status" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                                            <TextBlock Text="{Binding SettingsStatusMessage}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                                        </StackPanel>
+                                    <Border CornerRadius="999" Padding="10,5" HorizontalAlignment="Left" Margin="0,0,0,12" Background="#223A3A3A">
+                                        <TextBlock Text="{Binding DefaultCalcStatusBadge}" FontSize="12" FontWeight="SemiBold" />
                                     </Border>
 
-                                    <CheckBox Content="Vorinstallierte Windows-Rechner-App (UWP) für diesen Benutzer entfernen (optional, wiederherstellbar)"
+                                    <TextBlock Text="{Binding SettingsStatusMessage}" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,14" />
+
+                                    <CheckBox Content="Vorinstallierte Windows-Rechner-App (UWP) entfernen"
                                               IsChecked="{Binding RemoveWindowsCalculatorApp}"
                                               Foreground="{StaticResource TextPrimaryBrush}"
-                                              Margin="0,0,0,14" />
+                                              Margin="0,0,0,4" />
+                                    <TextBlock Text="Entfernt die Store-App für deinen Benutzer. Jederzeit wiederherstellbar."
+                                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="22,0,0,14" />
 
                                     <WrapPanel>
-                                        <Button Style="{StaticResource EqualsButtonStyle}" Content="Als Standard-Rechner aktivieren" Command="{Binding EnableDefaultCalcReplacementCommand}" Padding="14,10" Margin="0,0,8,8" MinWidth="220" />
-                                        <Button Style="{StaticResource OpButtonStyle}" Content="Windows-Standard wiederherstellen" Command="{Binding DisableDefaultCalcReplacementCommand}" Padding="14,10" Margin="0,0,8,8" MinWidth="220" />
-                                        <Button Style="{StaticResource MemoryButtonStyle}" Content="Status aktualisieren" Command="{Binding RefreshDefaultCalcStatusCommand}" Padding="14,10" Margin="0,0,0,8" />
+                                        <Button Style="{StaticResource EqualsButtonStyle}" Content="CrispCalc als Standard festlegen" Command="{Binding EnableDefaultCalcReplacementCommand}" Padding="14,10" Margin="0,0,8,8" MinWidth="240" />
+                                        <Button Style="{StaticResource OpButtonStyle}" Content="Windows-Standard wiederherstellen" Command="{Binding DisableDefaultCalcReplacementCommand}" Padding="14,10" Margin="0,0,8,8" MinWidth="240" />
                                     </WrapPanel>
 
-                                    <TextBlock Text="Hinweis: Die UWP-Entfernung/Wiederherstellung nutzt PowerShell (Appx) und kann einige Sekunden dauern. Die Änderung gilt für den aktuellen Benutzer (kein Admin nötig)."
+                                    <TextBlock Text="Hinweis: Win+R → calc und die Taschenrechner-Taste werden per Benutzer-Registry umgestellt (kein Admin). Die UWP-Änderung nutzt PowerShell und kann einige Sekunden dauern."
                                                Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="#FF242424" BorderBrush="{StaticResource BorderBrushColor}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="Über CrispCalc" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
+                                    <TextBlock Margin="0,0,0,4"><Run Text="Version: " Foreground="{StaticResource TextSecondaryBrush}"/><Run Text="{Binding AppVersion, Mode=OneWay}" /></TextBlock>
+                                    <TextBlock Text="Installationspfad:" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,2" />
+                                    <TextBlock Text="{Binding InstallPath}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                                    <WrapPanel>
+                                        <TextBlock Margin="0,0,14,0"><Hyperlink NavigateUri="https://github.com/silasnetwin/CrispCalc" RequestNavigate="Hyperlink_RequestNavigate">GitHub</Hyperlink></TextBlock>
+                                        <TextBlock><Hyperlink NavigateUri="https://silasnet.win" RequestNavigate="Hyperlink_RequestNavigate">silasnet.win</Hyperlink></TextBlock>
+                                    </WrapPanel>
                                 </StackPanel>
                             </Border>
                         </StackPanel>

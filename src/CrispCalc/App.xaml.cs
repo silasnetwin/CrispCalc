@@ -98,18 +98,18 @@ public partial class App : Application
         return false;
     }
 
-    private static string GetCurrentExePath()
+    internal static string GetCurrentExePath()
     {
         return Environment.ProcessPath
             ?? Process.GetCurrentProcess().MainModule?.FileName
             ?? throw new InvalidOperationException("Executable-Pfad konnte nicht ermittelt werden.");
     }
 
-    private static string InstallDir => Path.Combine(
+    internal static string InstallDir => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "Programs", AppName);
 
-    private static string InstalledExePath => Path.Combine(InstallDir, AppName + ".exe");
+    internal static string InstalledExePath => Path.Combine(InstallDir, AppName + ".exe");
 
     private static string StartMenuShortcutPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
@@ -117,7 +117,7 @@ public partial class App : Application
 
     private static string UninstallRegistryKeyPath => @"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + AppName;
 
-    private static void InstallSelf()
+    internal static string InstallSelf()
     {
         var sourceExe = GetCurrentExePath();
         Directory.CreateDirectory(InstallDir);
@@ -131,9 +131,10 @@ public partial class App : Application
         CreateStartMenuShortcut(targetExe);
         RegisterUninstallEntry(targetExe);
         RegisterAppPaths(targetExe);
+        return targetExe;
     }
 
-    private static void RegisterAppPaths(string targetExe)
+    internal static void RegisterAppPaths(string targetExe)
     {
         var installDir = Path.GetDirectoryName(targetExe) ?? InstallDir;
         foreach (var name in new[] { "calc.exe", "CrispCalc.exe" })
@@ -145,7 +146,7 @@ public partial class App : Application
         }
     }
 
-    private static void CreateStartMenuShortcut(string targetExe)
+    internal static void CreateStartMenuShortcut(string targetExe)
     {
         var shortcutDir = Path.GetDirectoryName(StartMenuShortcutPath);
         if (!string.IsNullOrEmpty(shortcutDir))
@@ -170,7 +171,7 @@ public partial class App : Application
         }
     }
 
-    private static void RegisterUninstallEntry(string targetExe)
+    internal static void RegisterUninstallEntry(string targetExe)
     {
         using var key = Registry.CurrentUser.CreateSubKey(UninstallRegistryKeyPath);
         if (key is null) throw new InvalidOperationException("Registry-Schlüssel konnte nicht erstellt werden.");
@@ -273,3 +274,4 @@ public partial class App : Application
         }
     }
 }
+

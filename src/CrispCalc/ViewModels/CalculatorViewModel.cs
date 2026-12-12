@@ -38,7 +38,10 @@ public sealed class CalculatorViewModel : ObservableObject
     private long _progValue;
     private bool _isDefaultCalcReplacementEnabled;
     private bool _removeWindowsCalculatorApp;
+    private bool _isWindowsCalculatorInstalled;
+    private bool _isSettingsBusy;
     private string _settingsStatusMessage = "";
+    private string _defaultCalcStatusBadge = "Standard: Windows-Rechner";
 
     public CalculatorViewModel()
     {
@@ -110,11 +113,34 @@ public sealed class CalculatorViewModel : ObservableObject
         set => SetProperty(ref _removeWindowsCalculatorApp, value);
     }
 
+    public bool IsWindowsCalculatorInstalled
+    {
+        get => _isWindowsCalculatorInstalled;
+        private set => SetProperty(ref _isWindowsCalculatorInstalled, value);
+    }
+
+    public bool IsSettingsBusy
+    {
+        get => _isSettingsBusy;
+        private set => SetProperty(ref _isSettingsBusy, value);
+    }
+
     public string SettingsStatusMessage
     {
         get => _settingsStatusMessage;
         private set => SetProperty(ref _settingsStatusMessage, value);
     }
+
+    public string DefaultCalcStatusBadge
+    {
+        get => _defaultCalcStatusBadge;
+        private set => SetProperty(ref _defaultCalcStatusBadge, value);
+    }
+
+    public string AppVersion => "v1.0.0";
+    public string InstallPath => Environment.ExpandEnvironmentVariables(@"%LocalAppData%\Programs\CrispCalc\CrispCalc.exe");
+    public string GitHubUrl => "https://github.com/silasnetwin/CrispCalc";
+    public string WebsiteUrl => "https://silasnet.win";
 
     public CalculatorMode Mode
     {
@@ -797,50 +823,78 @@ public sealed class CalculatorViewModel : ObservableObject
         SetMode(CalculatorMode.Settings);
     }
 
-    public void RefreshDefaultCalcStatus()
+    public async void RefreshDefaultCalcStatus()
     {
         try
         {
-            IsDefaultCalcReplacementEnabled = _defaultCalc.IsRegisteredAsDefaultCalc();
-            SettingsStatusMessage = IsDefaultCalcReplacementEnabled
-                ? "CrispCalc ist aktuell als Standard für „calc“ / Rechner-Taste registriert."
-                : "Der Windows-Standardrechner ist aktuell aktiv.";
+            IsSettingsBusy = true;
+            SettingsStatusMessage = "Status wird geprüft...";
+            var status = await System.Threading.Tasks.Task.Run(() => _defaultCalc.GetStatus());
+            IsDefaultCalcReplacementEnabled = status.IsDefaultCalc;
+            IsWindowsCalculatorInstalled = status.IsWindowsCalculatorInstalled;
+            DefaultCalcStatusBadge = status.StatusText;
+            SettingsStatusMessage = status.IsDefaultCalc
+                ? "CrispCalc ist für Win+R (calc) und die Rechner-Taste registriert."
+                : "Aktuell ist der Windows-Standardrechner aktiv.";
         }
         catch (Exception ex)
         {
             SettingsStatusMessage = "Status konnte nicht gelesen werden: " + ex.Message;
         }
+        finally
+        {
+            IsSettingsBusy = false;
+        }
     }
 
-    public void EnableDefaultCalcReplacement()
+    public async void EnableDefaultCalcReplacement()
     {
         try
         {
-            _defaultCalc.EnableDefaultCalcReplacement(RemoveWindowsCalculatorApp);
-            RefreshDefaultCalcStatus();
-            SettingsStatusMessage = IsDefaultCalcReplacementEnabled
-                ? "CrispCalc ist jetzt als Standard-Rechner registriert (Win+R → calc, Rechner-Taste)."
-                : "Registrierung ausgeführt. Status bitte prüfen.";
+            IsSettingsBusy = true;
+            SettingsStatusMessage = "CrispCalc wird als Standard-Rechner eingerichtet...";
+            bool remove = RemoveWindowsCalculatorApp;
+            await System.Threading.Tasks.Task.Run(() => _defaultCalc.SetAsDefaultCalculator(remove));
+            var status = await System.Threading.Tasks.Task.Run(() => _defaultCalc.GetStatus());
+            IsDefaultCalcReplacementEnabled = status.IsDefaultCalc;
+            IsWindowsCalculatorInstalled = status.IsWindowsCalculatorInstalled;
+            DefaultCalcStatusBadge = status.StatusText;
+            SettingsStatusMessage = "Fertig: CrispCalc ist als Standard-Rechner registriert.";
         }
         catch (Exception ex)
         {
             SettingsStatusMessage = "Aktivierung fehlgeschlagen: " + ex.Message;
         }
+        finally
+        {
+            IsSettingsBusy = false;
+        }
     }
 
-    public void DisableDefaultCalcReplacement()
+    public async void DisableDefaultCalcReplacement()
     {
         try
         {
-            _defaultCalc.DisableDefaultCalcReplacement(restoreWindowsCalculatorApp: RemoveWindowsCalculatorApp);
-            RefreshDefaultCalcStatus();
-            SettingsStatusMessage = "Windows-Standard wurde wiederhergestellt (CrispCalc-Registrierung entfernt).";
+            IsSettingsBusy = true;
+            SettingsStatusMessage = "Windows-Standard wird wiederhergestellt...";
+            bool restore = RemoveWindowsCalculatorApp;
+            await System.Threading.Tasks.Task.Run(() => _defaultCalc.RestoreWindowsDefault(restore));
+            var status = await System.Threading.Tasks.Task.Run(() => _defaultCalc.GetStatus());
+            IsDefaultCalcReplacementEnabled = status.IsDefaultCalc;
+            IsWindowsCalculatorInstalled = status.IsWindowsCalculatorInstalled;
+            DefaultCalcStatusBadge = status.StatusText;
+            SettingsStatusMessage = "Fertig: Windows-Standard wurde wiederhergestellt.";
         }
         catch (Exception ex)
         {
             SettingsStatusMessage = "Wiederherstellung fehlgeschlagen: " + ex.Message;
         }
+        finally
+        {
+            IsSettingsBusy = false;
+        }
     }
+
 private static CalculatorMode ParseMode(string? value) => value?.ToLowerInvariant() switch { "scientific" or "wissenschaftlich" => CalculatorMode.Scientific, _ => CalculatorMode.Standard };
     private static string SymbolForOperator(string op) => op switch { "*" => "×", "/" => "÷", "-" => "−", "+" => "+", "^" => "^", _ => op };
     private static string FormatExpressionForDisplay(string expr) => expr.Replace("*", " × ").Replace("/", " ÷ ").Replace("  ", " ").Trim();
