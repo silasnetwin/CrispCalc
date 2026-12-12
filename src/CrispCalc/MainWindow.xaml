@@ -263,7 +263,7 @@
                          SelectionBrush="#664CC2FF"
                          FontFamily="Segoe UI" />
 
-                <StackPanel Margin="0,6,0,0">
+                <StackPanel Margin="0,6,0,0" HorizontalAlignment="Left">
                     <StackPanel.Style>
                         <Style TargetType="StackPanel">
                             <Setter Property="Visibility" Value="Collapsed" />
@@ -275,29 +275,61 @@
                         </Style>
                     </StackPanel.Style>
 
-                    <Button Style="{StaticResource MemoryButtonStyle}" HorizontalContentAlignment="Left" Command="{Binding SetBaseCommand}" CommandParameter="HEX" Padding="6,3">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="HEX" Width="42" Foreground="{StaticResource TextSecondaryBrush}" />
-                            <TextBlock Text="{Binding HexDisplay}" />
-                        </StackPanel>
+                    <Button Style="{StaticResource MemoryButtonStyle}" HorizontalAlignment="Left" HorizontalContentAlignment="Left" Command="{Binding SetBaseCommand}" CommandParameter="HEX" Padding="4,3">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="42" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsHexBase}" Value="True"><Setter Property="Background" Value="#4CC2FF"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                            </Border>
+                            <TextBlock Grid.Column="1" Text="HEX" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{Binding HexDisplay}" VerticalAlignment="Center" />
+                        </Grid>
                     </Button>
-                    <Button Style="{StaticResource MemoryButtonStyle}" HorizontalContentAlignment="Left" Command="{Binding SetBaseCommand}" CommandParameter="DEC" Padding="6,3">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="DEC" Width="42" Foreground="{StaticResource TextSecondaryBrush}" />
-                            <TextBlock Text="{Binding DecDisplay}" />
-                        </StackPanel>
+                    <Button Style="{StaticResource MemoryButtonStyle}" HorizontalAlignment="Left" HorizontalContentAlignment="Left" Command="{Binding SetBaseCommand}" CommandParameter="DEC" Padding="4,3">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="42" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsDecBase}" Value="True"><Setter Property="Background" Value="#4CC2FF"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                            </Border>
+                            <TextBlock Grid.Column="1" Text="DEC" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{Binding DecDisplay}" VerticalAlignment="Center" />
+                        </Grid>
                     </Button>
-                    <Button Style="{StaticResource MemoryButtonStyle}" HorizontalContentAlignment="Left" Command="{Binding SetBaseCommand}" CommandParameter="OCT" Padding="6,3">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="OCT" Width="42" Foreground="{StaticResource TextSecondaryBrush}" />
-                            <TextBlock Text="{Binding OctDisplay}" />
-                        </StackPanel>
+                    <Button Style="{StaticResource MemoryButtonStyle}" HorizontalAlignment="Left" HorizontalContentAlignment="Left" Command="{Binding SetBaseCommand}" CommandParameter="OCT" Padding="4,3">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="42" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsOctBase}" Value="True"><Setter Property="Background" Value="#4CC2FF"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                            </Border>
+                            <TextBlock Grid.Column="1" Text="OCT" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{Binding OctDisplay}" VerticalAlignment="Center" />
+                        </Grid>
                     </Button>
-                    <Button Style="{StaticResource MemoryButtonStyle}" HorizontalContentAlignment="Left" Command="{Binding SetBaseCommand}" CommandParameter="BIN" Padding="6,3">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="BIN" Width="42" Foreground="{StaticResource TextSecondaryBrush}" />
-                            <TextBlock Text="{Binding BinDisplay}" TextWrapping="Wrap" />
-                        </StackPanel>
+                    <Button Style="{StaticResource MemoryButtonStyle}" HorizontalAlignment="Left" HorizontalContentAlignment="Left" Command="{Binding SetBaseCommand}" CommandParameter="BIN" Padding="4,3">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="42" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsBinBase}" Value="True"><Setter Property="Background" Value="#4CC2FF"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                            </Border>
+                            <TextBlock Grid.Column="1" Text="BIN" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{Binding BinDisplay}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </Grid>
                     </Button>
                 </StackPanel>
             </StackPanel>
@@ -660,8 +692,8 @@
                         <Button Grid.Row="5" Grid.Column="1" Style="{StaticResource OpButtonStyle}" Content=")" Command="{Binding ParenthesisCommand}" CommandParameter=")" />
                         <Button Grid.Row="5" Grid.Column="2" Style="{StaticResource NumberButtonStyle}" Content="+/-" Command="{Binding ToggleSignCommand}" />
                         <Button Grid.Row="5" Grid.Column="3" Style="{StaticResource NumberButtonStyle}" Content="0" Command="{Binding DigitCommand}" CommandParameter="0" />
-                        <Button Grid.Row="5" Grid.Column="4" Style="{StaticResource EqualsButtonStyle}" Content="=" Command="{Binding EqualsCommand}" />
-                        <Button Grid.Row="5" Grid.Column="5" Style="{StaticResource OpButtonStyle}" Content="+" Command="{Binding OperatorCommand}" CommandParameter="+" />
+                        <Button Grid.Row="5" Grid.Column="4" Style="{StaticResource OpButtonStyle}" Content="+" Command="{Binding OperatorCommand}" CommandParameter="+" />
+                        <Button Grid.Row="5" Grid.Column="5" Style="{StaticResource EqualsButtonStyle}" Content="=" Command="{Binding EqualsCommand}" />
                     </Grid>
 
                     <!-- Bit keypad -->
@@ -759,8 +791,8 @@
                         </Style>
                     </Grid.Style>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="2*" />
-                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" MinWidth="560" />
+                        <ColumnDefinition Width="280" />
                     </Grid.ColumnDefinitions>
 
                     <Border Grid.Column="0" Background="#FF1A1A1A" CornerRadius="8" BorderBrush="{StaticResource BorderBrushColor}" BorderThickness="1" Margin="0,0,8,0">

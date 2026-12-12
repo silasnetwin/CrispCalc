@@ -35,12 +35,21 @@ public sealed class GraphCanvas : FrameworkElement
     private double _yMax = 10;
     private Point? _lastPanPoint;
     private Point? _hoverPoint;
+    private bool _isDefaultView = true;
 
     public GraphCanvas()
     {
         ClipToBounds = true;
         SnapsToDevicePixels = true;
         Focusable = true;
+        SizeChanged += (_, _) =>
+        {
+            if (_isDefaultView)
+            {
+                ApplyDefaultView();
+                InvalidateVisual();
+            }
+        };
     }
 
     protected override HitTestResult? HitTestCore(PointHitTestParameters hitTestParameters)
@@ -48,8 +57,28 @@ public sealed class GraphCanvas : FrameworkElement
 
     public void ResetView()
     {
-        _xMin = -10; _xMax = 10; _yMin = -10; _yMax = 10;
+        _isDefaultView = true;
+        ApplyDefaultView();
         InvalidateVisual();
+    }
+
+    private void ApplyDefaultView()
+    {
+        _xMin = -10;
+        _xMax = 10;
+        double w = ActualWidth;
+        double h = ActualHeight;
+        if (w > 0 && h > 0)
+        {
+            double yHalf = (_xMax - _xMin) * (h / w) / 2.0;
+            _yMin = -yHalf;
+            _yMax = yHalf;
+        }
+        else
+        {
+            _yMin = -10;
+            _yMax = 10;
+        }
     }
 
     protected override void OnRender(DrawingContext dc)
@@ -157,6 +186,7 @@ public sealed class GraphCanvas : FrameworkElement
         var pos = e.GetPosition(this);
         double w = ActualWidth; double h = ActualHeight;
         if (w <= 0 || h <= 0) return;
+        _isDefaultView = false;
         double x = _xMin + (pos.X / w) * (_xMax - _xMin);
         double y = _yMax - (pos.Y / h) * (_yMax - _yMin);
         _xMin = x - (x - _xMin) * factor;
@@ -192,6 +222,7 @@ public sealed class GraphCanvas : FrameworkElement
             _xMin -= dx; _xMax -= dx;
             _yMin += dy; _yMax += dy;
             _lastPanPoint = pos;
+            _isDefaultView = false;
         }
         InvalidateVisual();
     }
