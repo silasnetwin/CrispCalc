@@ -1050,7 +1050,8 @@
                         </Style>
                     </Grid.Style>
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <StackPanel Margin="8,4,8,8">
+                        <Grid>
+                            <StackPanel Margin="10,4,10,8">
                             <Button Style="{StaticResource MemoryButtonStyle}" HorizontalAlignment="Left" Command="{Binding BackFromSettingsCommand}" Margin="0,0,0,14" Padding="8,6">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72B;" Margin="0,0,8,0" VerticalAlignment="Center" />
@@ -1077,8 +1078,12 @@
                                                Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="22,0,0,14" />
 
                                     <StackPanel>
-                                        <Button Style="{StaticResource EqualsButtonStyle}" Content="CrispCalc als Standard festlegen" Command="{Binding EnableDefaultCalcReplacementCommand}" Padding="12,8" Margin="0,0,0,8" HorizontalAlignment="Stretch" FontSize="13" />
-                                        <Button Style="{StaticResource OpButtonStyle}" Content="Windows-Standard wiederherstellen" Command="{Binding DisableDefaultCalcReplacementCommand}" Padding="12,8" Margin="0,0,0,8" HorizontalAlignment="Stretch" FontSize="13" />
+                                        <Button Style="{StaticResource EqualsButtonStyle}" Command="{Binding EnableDefaultCalcReplacementCommand}" Padding="12,10" Margin="0,0,0,8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="40">
+                                            <TextBlock Text="CrispCalc als Standard festlegen" TextWrapping="Wrap" TextAlignment="Center" Foreground="#111111" FontWeight="SemiBold" FontSize="13" />
+                                        </Button>
+                                        <Button Style="{StaticResource OpButtonStyle}" Command="{Binding DisableDefaultCalcReplacementCommand}" Padding="12,10" Margin="0,0,0,8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="40">
+                                            <TextBlock Text="Windows-Standard wiederherstellen" TextWrapping="Wrap" TextAlignment="Center" Foreground="#F3F3F3" FontSize="13" />
+                                        </Button>
                                     </StackPanel>
 
                                     <TextBlock Text="Hinweis: Win+R → calc und die Taschenrechner-Taste werden per Benutzer-Registry umgestellt (kein Admin). Die UWP-Änderung nutzt PowerShell und kann einige Sekunden dauern."
@@ -1099,6 +1104,7 @@
                                 </StackPanel>
                             </Border>
                         </StackPanel>
+                        </Grid>
                     </ScrollViewer>
                 </Grid>
             <!-- History panel -->
