@@ -170,6 +170,20 @@ src/CrispCalc/bin/Publish/win-x64-self-contained/CrispCalc.exe
 - **Releases:** https://github.com/silasnetwin/CrispCalc/releases
 - **Website:** https://silasnet.win
 
+### Quick Install (Windows)
+
+After downloading `CrispCalc.exe`, you can install it into your user profile (Start Menu + Installed Apps) with:
+
+```powershell
+.\CrispCalc.exe --install
+```
+
+To uninstall:
+
+```powershell
+.\CrispCalc.exe --uninstall
+```
+
 ## License
 
 MIT © 2026 Silas. See [LICENSE](LICENSE).

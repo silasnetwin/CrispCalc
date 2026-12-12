@@ -1,7 +1,9 @@
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows;
+using Microsoft.Win32;
 
 namespace CrispCalc;
 
@@ -19,9 +21,21 @@ public partial class App : Application
     private static extern bool IsIconic(IntPtr hWnd);
 
     private const int SW_RESTORE = 9;
+    private const string AppName = "CrispCalc";
+    private const string AppDisplayName = "CrispCalc";
+    private const string AppPublisher = "Silas";
+    private const string AppVersion = "1.0.0";
+    private const string AppUrl = "https://github.com/silasnetwin/CrispCalc";
+    private const string AppDescription = "Ultra-lightweight Windows 11 Calculator";
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        if (HandleInstallCommand(e.Args))
+        {
+            Shutdown();
+            return;
+        }
+
         _mutex = new Mutex(true, "CrispCalc.Singleton.9f4e8c2a", out bool createdNew);
         if (!createdNew)
         {
@@ -42,6 +56,171 @@ public partial class App : Application
             _mutex = null;
         }
         base.OnExit(e);
+    }
+
+    private static bool HandleInstallCommand(string[] args)
+    {
+        if (args.Length == 0) return false;
+
+        foreach (var arg in args)
+        {
+            if (string.Equals(arg, "--install", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    InstallSelf();
+                    MessageBox.Show("CrispCalc wurde installiert.\n\nDu findest es im Startmenü und unter „Installierte Apps“. ",
+                        "CrispCalc", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Installation fehlgeschlagen:\n" + ex.Message,
+                        "CrispCalc", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+                return true;
+            }
+
+            if (string.Equals(arg, "--uninstall", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    UninstallSelf();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Deinstallation fehlgeschlagen:\n" + ex.Message,
+                        "CrispCalc", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static string GetCurrentExePath()
+    {
+        return Environment.ProcessPath
+            ?? Process.GetCurrentProcess().MainModule?.FileName
+            ?? throw new InvalidOperationException("Executable-Pfad konnte nicht ermittelt werden.");
+    }
+
+    private static string InstallDir => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "Programs", AppName);
+
+    private static string InstalledExePath => Path.Combine(InstallDir, AppName + ".exe");
+
+    private static string StartMenuShortcutPath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+        @"Microsoft\Windows\Start Menu\Programs", AppName + ".lnk");
+
+    private static string UninstallRegistryKeyPath => @"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + AppName;
+
+    private static void InstallSelf()
+    {
+        var sourceExe = GetCurrentExePath();
+        Directory.CreateDirectory(InstallDir);
+
+        var targetExe = InstalledExePath;
+        if (!string.Equals(Path.GetFullPath(sourceExe), Path.GetFullPath(targetExe), StringComparison.OrdinalIgnoreCase))
+        {
+            File.Copy(sourceExe, targetExe, overwrite: true);
+        }
+
+        CreateStartMenuShortcut(targetExe);
+        RegisterUninstallEntry(targetExe);
+    }
+
+    private static void CreateStartMenuShortcut(string targetExe)
+    {
+        var shortcutDir = Path.GetDirectoryName(StartMenuShortcutPath);
+        if (!string.IsNullOrEmpty(shortcutDir))
+            Directory.CreateDirectory(shortcutDir);
+
+        var shellType = Type.GetTypeFromProgID("WScript.Shell")
+            ?? throw new InvalidOperationException("WScript.Shell ist nicht verfügbar.");
+        dynamic shell = Activator.CreateInstance(shellType)
+            ?? throw new InvalidOperationException("WScript.Shell konnte nicht erstellt werden.");
+        try
+        {
+            dynamic shortcut = shell.CreateShortcut(StartMenuShortcutPath);
+            shortcut.TargetPath = targetExe;
+            shortcut.WorkingDirectory = Path.GetDirectoryName(targetExe);
+            shortcut.Description = AppDescription;
+            shortcut.IconLocation = targetExe + ",0";
+            shortcut.Save();
+        }
+        finally
+        {
+            Marshal.FinalReleaseComObject(shell);
+        }
+    }
+
+    private static void RegisterUninstallEntry(string targetExe)
+    {
+        using var key = Registry.CurrentUser.CreateSubKey(UninstallRegistryKeyPath);
+        if (key is null) throw new InvalidOperationException("Registry-Schlüssel konnte nicht erstellt werden.");
+
+        var fileInfo = new FileInfo(targetExe);
+        var estimatedSizeKb = (int)Math.Max(1, fileInfo.Length / 1024);
+
+        key.SetValue("DisplayName", AppDisplayName);
+        key.SetValue("DisplayVersion", AppVersion);
+        key.SetValue("Publisher", AppPublisher);
+        key.SetValue("DisplayIcon", targetExe);
+        key.SetValue("InstallLocation", InstallDir);
+        key.SetValue("UninstallString", "\"" + targetExe + "\" --uninstall");
+        key.SetValue("QuietUninstallString", "\"" + targetExe + "\" --uninstall");
+        key.SetValue("URLInfoAbout", AppUrl);
+        key.SetValue("HelpLink", AppUrl);
+        key.SetValue("NoModify", 1, RegistryValueKind.DWord);
+        key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
+        key.SetValue("EstimatedSize", estimatedSizeKb, RegistryValueKind.DWord);
+        key.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
+    }
+
+    private static void UninstallSelf()
+    {
+        try
+        {
+            if (File.Exists(StartMenuShortcutPath))
+                File.Delete(StartMenuShortcutPath);
+        }
+        catch { }
+
+        try
+        {
+            Registry.CurrentUser.DeleteSubKeyTree(UninstallRegistryKeyPath, throwOnMissingSubKey: false);
+        }
+        catch { }
+
+        var installDir = InstallDir;
+        var currentExe = GetCurrentExePath();
+        var isInstalledExe = string.Equals(Path.GetFullPath(currentExe), Path.GetFullPath(InstalledExePath), StringComparison.OrdinalIgnoreCase);
+
+        if (isInstalledExe)
+        {
+            // Delete install directory after this process exits.
+            var cmdArgs = "/c timeout /t 1 /nobreak >nul & rmdir /s /q \"" + installDir + "\"";
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "cmd.exe",
+                Arguments = cmdArgs,
+                CreateNoWindow = true,
+                UseShellExecute = false,
+                WindowStyle = ProcessWindowStyle.Hidden
+            });
+        }
+        else
+        {
+            try
+            {
+                if (Directory.Exists(installDir))
+                    Directory.Delete(installDir, recursive: true);
+            }
+            catch { }
+        }
     }
 
     private static void ActivateExistingInstance()
