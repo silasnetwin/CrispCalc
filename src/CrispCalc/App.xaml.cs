@@ -130,6 +130,19 @@ public partial class App : Application
 
         CreateStartMenuShortcut(targetExe);
         RegisterUninstallEntry(targetExe);
+        RegisterAppPaths(targetExe);
+    }
+
+    private static void RegisterAppPaths(string targetExe)
+    {
+        var installDir = Path.GetDirectoryName(targetExe) ?? InstallDir;
+        foreach (var name in new[] { "calc.exe", "CrispCalc.exe" })
+        {
+            using var key = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\App Paths\" + name);
+            if (key is null) continue;
+            key.SetValue(string.Empty, targetExe);
+            key.SetValue("Path", installDir);
+        }
     }
 
     private static void CreateStartMenuShortcut(string targetExe)
@@ -194,6 +207,21 @@ public partial class App : Application
             Registry.CurrentUser.DeleteSubKeyTree(UninstallRegistryKeyPath, throwOnMissingSubKey: false);
         }
         catch { }
+
+        foreach (var name in new[] { "calc.exe", "CrispCalc.exe" })
+        {
+            try
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\App Paths\" + name, writable: false);
+                var current = key?.GetValue(string.Empty)?.ToString()?.Trim().Trim('"');
+                var shouldDelete = string.IsNullOrWhiteSpace(current)
+                    || string.Equals(current, InstalledExePath, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(current, GetCurrentExePath(), StringComparison.OrdinalIgnoreCase);
+                if (shouldDelete)
+                    Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\App Paths\" + name, throwOnMissingSubKey: false);
+            }
+            catch { }
+        }
 
         var installDir = InstallDir;
         var currentExe = GetCurrentExePath();
