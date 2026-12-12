@@ -19,10 +19,32 @@
 
 <p align="center">
   <a href="https://silasnet.win">Website</a> •
+  <a href="#screenshots">Screenshots</a> •
   <a href="#features">Features</a> •
   <a href="#architecture">Architecture</a> •
   <a href="#build--publish">Build & Publish</a>
 </p>
+
+---
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/standard.png" alt="CrispCalc Standard Mode" width="100%" /><br/>
+      <sub><b>Standard</b></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/programmer.png" alt="CrispCalc Programmer Mode" width="100%" /><br/>
+      <sub><b>Programmer</b></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/graph.png" alt="CrispCalc Graph Mode" width="100%" /><br/>
+      <sub><b>Graphing</b></sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -39,6 +61,16 @@ CrispCalc is a native Windows calculator built with **C# / .NET 8 / WPF** and a 
 | **High-precision engine** | Custom Shunting-Yard expression parser using `decimal` arithmetic (no `0.1 + 0.2 = 0.30000000000000004` surprises). |
 | **All-in-one powerhouse** | Standard, Scientific, Programmer, Graphing, 8 Unit Converters, and Date Calculator in one app. |
 | **Windows-first UX** | Always-on-Top compact overlay, single-instance instant wake, full keyboard & clipboard support, persistent settings. |
+
+## Why not the default Windows Calculator?
+
+| | CrispCalc | Default Windows Calculator |
+|---|---|---|
+| **Binary / footprint** | ~0.67 MB framework-dependent single-file EXE | UWP/AppX package with larger system footprint |
+| **Startup feel** | Native WPF app, ReadyToRun publish, single-instance instant wake | Heavier app shell / Store app model |
+| **Math engine** | Custom decimal parser (Shunting-Yard) for precise decimal results | General-purpose calculator behavior |
+| **Power modes** | Standard, Scientific, Programmer, Graphing, Converters, Date Calc in one native app | Multiple modes, but different UX/perf profile |
+| **Stack** | Open-source C# / .NET 8 / WPF, easy to hack and extend | Closed-source system app |
 
 ## Features
 
