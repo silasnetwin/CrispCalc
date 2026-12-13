@@ -9,14 +9,10 @@
 </p>
 
 <p align="center">
-  <sub>Fork of <a href="https://github.com/silasnetwin/CrispCalc">silasnetwin/CrispCalc</a> by Silas.</sub>
-</p>
-
-<p align="center">
   <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white" />
   <img alt="WPF" src="https://img.shields.io/badge/UI-WPF-0C54C2?logo=windows&logoColor=white" />
   <img alt="Windows 11" src="https://img.shields.io/badge/Windows-11-0078D4?logo=windows11&logoColor=white" />
-  <a href="https://github.com/syphon161/CrispCalc/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/syphon161/CrispCalc/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="https://github.com/silasnetwin/CrispCalc/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/silasnetwin/CrispCalc/actions/workflows/ci.yml/badge.svg" /></a>
   <img alt="Tests" src="https://img.shields.io/badge/tests-76%20passing-2ea44f" />
   <img alt="Binary Size" src="https://img.shields.io/badge/binary-~0.67%20MB-00A67E" />
   <img alt="License" src="https://img.shields.io/badge/license-MIT-2ea44f" />
@@ -140,7 +136,7 @@ CrispCalc/
 
 ### Build
 ```powershell
-git clone https://github.com/syphon161/CrispCalc.git
+git clone https://github.com/silasnetwin/CrispCalc.git
 cd CrispCalc
 dotnet build CrispCalc.slnx -c Release
 ```
@@ -172,8 +168,7 @@ src/CrispCalc/bin/Publish/win-x64-self-contained/CrispCalc.exe
 
 ## Download
 
-- **Releases (this fork):** https://github.com/syphon161/CrispCalc/releases
-- **Upstream project:** https://github.com/silasnetwin/CrispCalc
+- **Releases:** https://github.com/silasnetwin/CrispCalc/releases
 - **Website:** https://silasnet.win
 
 ### Quick Install (Windows)
