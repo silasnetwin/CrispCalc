@@ -7,6 +7,7 @@ public sealed class AppSettings
 {
     public string Mode { get; set; } = "Standard";
     public string AngleMode { get; set; } = "DEG";
+    public string ConverterCategory { get; set; } = "length";
     public double Width { get; set; } = 380;
     public double Height { get; set; } = 600;
     public double Left { get; set; } = 100;

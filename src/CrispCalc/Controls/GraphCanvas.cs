@@ -29,6 +29,11 @@ public sealed class GraphCanvas : FrameworkElement
         set => SetValue(AngleModeProperty, value);
     }
 
+    public double ViewXMin => _xMin;
+    public double ViewXMax => _xMax;
+    public double ViewYMin => _yMin;
+    public double ViewYMax => _yMax;
+
     private double _xMin = -10;
     private double _xMax = 10;
     private double _yMin = -10;
