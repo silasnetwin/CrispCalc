@@ -29,6 +29,7 @@ public partial class MainWindow : Window
             try { return Clipboard.ContainsText() ? Clipboard.GetText() : null; } catch { return null; }
         };
         _vm.ToggleCompactOverlayAction = ApplyCompactOverlayState;
+        _vm.ModeChangedAction = ApplyModeWindowSize;
         _vm.GraphFunctionsChanged = () => GraphPlot.InvalidateVisual();
         _vm.GraphFunctions.CollectionChanged += (_, _) => GraphPlot.InvalidateVisual();
 
@@ -43,12 +44,42 @@ public partial class MainWindow : Window
         {
             if (_settings.Width > 200) Width = _settings.Width;
             if (_settings.Height > 200) Height = _settings.Height;
-            Left = _settings.Left;
-            Top = _settings.Top;
+
+            if (IsPositionOnScreen(_settings.Left, _settings.Top, Width, Height))
+            {
+                Left = _settings.Left;
+                Top = _settings.Top;
+            }
+            else
+            {
+                Left = Math.Max(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenLeft + (SystemParameters.VirtualScreenWidth - Width) / 2);
+                Top = Math.Max(SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenTop + (SystemParameters.VirtualScreenHeight - Height) / 2);
+            }
+
             _vm.SetAngleMode(_settings.AngleMode);
-            RestoreMode(_settings.Mode);
+            RestoreMode(_settings.Mode, _settings.ConverterCategory);
+
+            if (_settings.IsMaximized)
+                WindowState = WindowState.Maximized;
         }
         catch { }
+    }
+
+    private static bool IsPositionOnScreen(double left, double top, double width, double height)
+    {
+        if (double.IsNaN(left) || double.IsNaN(top) || double.IsInfinity(left) || double.IsInfinity(top))
+            return false;
+
+        var rect = new Rect(left, top, Math.Max(100, width), Math.Max(100, height));
+        var virtualScreen = new Rect(
+            SystemParameters.VirtualScreenLeft,
+            SystemParameters.VirtualScreenTop,
+            SystemParameters.VirtualScreenWidth,
+            SystemParameters.VirtualScreenHeight);
+
+        // Require a visible corner area so the window is recoverable.
+        var intersection = Rect.Intersect(rect, virtualScreen);
+        return !intersection.IsEmpty && intersection.Width >= 100 && intersection.Height >= 80;
     }
 
     private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
@@ -63,22 +94,34 @@ public partial class MainWindow : Window
             _settings.IsMaximized = WindowState == WindowState.Maximized;
             _settings.Mode = _vm.Mode.ToString();
             _settings.AngleMode = _vm.AngleModeLabel;
+            _settings.ConverterCategory = _vm.SelectedCategory?.Key ?? _settings.ConverterCategory;
             SettingsService.Save(_settings);
         }
         catch { }
     }
 
-    private void RestoreMode(string mode)
+    private void RestoreMode(string mode, string? converterCategory)
     {
         switch (mode)
         {
             case "Scientific": _vm.SetMode(CalculatorMode.Scientific); ApplyModeWindowSize(); break;
             case "Programmer": _vm.SetMode(CalculatorMode.Programmer); ApplyModeWindowSize(); break;
             case "Graph": _vm.SetMode(CalculatorMode.Graph); ApplyModeWindowSize(); break;
-            case "Converter": _vm.SetConverterCategory("length"); ApplyModeWindowSize(); break;
+            case "Converter":
+                _vm.SetConverterCategory(ResolveConverterCategory(converterCategory));
+                ApplyModeWindowSize();
+                break;
             case "DateCalculation": _vm.SetMode(CalculatorMode.DateCalculation); ApplyModeWindowSize(); break;
             default: _vm.SetMode(CalculatorMode.Standard); ApplyModeWindowSize(); break;
         }
+    }
+
+    private static string ResolveConverterCategory(string? key)
+    {
+        if (string.IsNullOrWhiteSpace(key)) return "length";
+        return CrispCalc.Core.UnitConverterEngine.Categories.Any(c => string.Equals(c.Key, key, StringComparison.OrdinalIgnoreCase))
+            ? key
+            : "length";
     }
 
     private void Window_TextInput(object sender, TextCompositionEventArgs e)
@@ -92,7 +135,7 @@ public partial class MainWindow : Window
                 else if (c == '-') { _vm.ConverterToggleSign(); e.Handled = true; }
                 continue;
             }
-            if (_vm.IsDateCalculationMode) continue;
+            if (_vm.IsDateCalculationMode || _vm.IsGraphMode || _vm.IsSettingsMode) continue;
 
             if (char.IsDigit(c)) { _vm.InputDigit(c.ToString()); e.Handled = true; }
             else if (_vm.IsProgrammerMode && ((c >= 'A' && c <= 'F') || (c >= 'a' && c <= 'f')))
@@ -124,7 +167,7 @@ public partial class MainWindow : Window
             if ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control && e.Key == Key.C) { _vm.CopyToClipboard(); e.Handled = true; return; }
             return;
         }
-        if (_vm.IsDateCalculationMode) return;
+        if (_vm.IsDateCalculationMode || _vm.IsGraphMode || _vm.IsSettingsMode) return;
 
         if (e.Key == Key.Enter) { _vm.Evaluate(); e.Handled = true; return; }
         if (e.Key == Key.Escape) { _vm.ClearAll(); e.Handled = true; return; }
@@ -395,22 +438,27 @@ public partial class MainWindow : Window
 
     private void GraphAnalyze_Click(object sender, RoutedEventArgs e)
     {
-        // Analyze visible functions over current view range approximation (-10..10 default)
+        // Analyze visible functions over the current graph view.
         var visible = _vm.GraphFunctions.Where(f => f.IsVisible).ToList();
+        double xMin = GraphPlot.ViewXMin;
+        double xMax = GraphPlot.ViewXMax;
+        var angleMode = _vm.AngleMode;
+        string rangeLabel = $"[{xMin:0.###},{xMax:0.###}]";
+
         foreach (var f in visible)
         {
-            var roots = CrispCalc.Core.FunctionAnalyzer.FindRoots(f.Expression, -10, 10, CrispCalc.Core.AngleMode.Radians);
+            var roots = CrispCalc.Core.FunctionAnalyzer.FindRoots(f.Expression, xMin, xMax, angleMode);
             f.Analysis = roots.Count > 0
                 ? "Nullstellen: " + string.Join(", ", roots.Take(6).Select(r => $"x={r.X:0.###}"))
-                : "Keine Nullstellen im Bereich [-10,10]";
+                : $"Keine Nullstellen im Bereich {rangeLabel}";
         }
 
         if (visible.Count >= 2)
         {
-            var intersections = CrispCalc.Core.FunctionAnalyzer.FindIntersections(visible[0].Expression, visible[1].Expression, -10, 10, CrispCalc.Core.AngleMode.Radians);
+            var intersections = CrispCalc.Core.FunctionAnalyzer.FindIntersections(visible[0].Expression, visible[1].Expression, xMin, xMax, angleMode);
             var msg = intersections.Count > 0
                 ? "Schnittpunkte: " + string.Join(", ", intersections.Take(6).Select(p => $"({p.X:0.###}|{p.Y:0.###})"))
-                : "Keine Schnittpunkte im Bereich [-10,10]";
+                : $"Keine Schnittpunkte im Bereich {rangeLabel}";
             visible[0].Analysis = (visible[0].Analysis + " | " + msg).Trim(' ', '|');
         }
         GraphPlot.InvalidateVisual();

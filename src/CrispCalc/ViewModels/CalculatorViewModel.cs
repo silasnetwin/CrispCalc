@@ -69,7 +69,7 @@ public sealed class CalculatorViewModel : ObservableObject
         SetModeCommand = new RelayCommand(p => SetMode(ParseMode(p?.ToString())));
         ToggleSecondFunctionCommand = new RelayCommand(() => IsSecondFunction = !IsSecondFunction);
         OpenSettingsCommand = new RelayCommand(OpenSettings);
-        BackFromSettingsCommand = new RelayCommand(() => SetMode(CalculatorMode.Standard));
+        BackFromSettingsCommand = new RelayCommand(LeaveSettings);
         EnableDefaultCalcReplacementCommand = new RelayCommand(EnableDefaultCalcReplacement);
         DisableDefaultCalcReplacementCommand = new RelayCommand(DisableDefaultCalcReplacement);
         RefreshDefaultCalcStatusCommand = new RelayCommand(RefreshDefaultCalcStatus);
@@ -291,6 +291,7 @@ public sealed class CalculatorViewModel : ObservableObject
 
     public ObservableCollection<GraphFunctionItem> GraphFunctions { get; private set; } = new();
     private string _newGraphExpression = "sin(x)";
+    private CalculatorMode _modeBeforeSettings = CalculatorMode.Standard;
     public string NewGraphExpression { get => _newGraphExpression; set => SetProperty(ref _newGraphExpression, value); }
     public Action? GraphFunctionsChanged { get; set; }
 
@@ -473,6 +474,7 @@ public sealed class CalculatorViewModel : ObservableObject
     public Action<string>? CopyToClipboardAction { get; set; }
     public Func<string?>? PasteFromClipboardAction { get; set; }
     public Action? ToggleCompactOverlayAction { get; set; }
+    public Action? ModeChangedAction { get; set; }
 
     private string _pendingExpression = "";
     private string _lastOperator = "";
@@ -679,9 +681,63 @@ public sealed class CalculatorViewModel : ObservableObject
         catch (CalcException ex) { ShowError(ex.Message); }
     }
 
-    public void MemoryRecall() { if (IsError) { ClearAll(); return; } Display = CalculatorEngine.FormatResult(_engine.Memory); _freshInput = true; }
-    public void MemoryStore() { if (IsError) return; if (TryParseDisplay(out var v)) { _engine.MemoryStore(v); Raise(nameof(HasMemory)); Raise(nameof(MemoryValue)); } }
-    private void MemoryDelta(int sign) { if (IsError) return; if (TryParseDisplay(out var v)) { if (sign > 0) _engine.MemoryAdd(v); else _engine.MemorySubtract(v); Raise(nameof(HasMemory)); Raise(nameof(MemoryValue)); } }
+    public void MemoryRecall()
+    {
+        if (IsError) { ClearAll(); return; }
+        if (IsProgrammerMode)
+        {
+            _progValue = _prog.Normalize((long)Math.Clamp(_engine.Memory, long.MinValue, long.MaxValue));
+            Display = _prog.Format(_progValue, _prog.ActiveBase);
+            _freshInput = true;
+            RefreshProgrammerDisplays();
+            return;
+        }
+
+        Display = CalculatorEngine.FormatResult(_engine.Memory);
+        _freshInput = true;
+    }
+
+    public void MemoryStore()
+    {
+        if (IsError) return;
+        if (TryGetCurrentDecimal(out var v))
+        {
+            _engine.MemoryStore(v);
+            Raise(nameof(HasMemory));
+            Raise(nameof(MemoryValue));
+        }
+    }
+
+    private void MemoryDelta(int sign)
+    {
+        if (IsError) return;
+        if (TryGetCurrentDecimal(out var v))
+        {
+            if (sign > 0) _engine.MemoryAdd(v); else _engine.MemorySubtract(v);
+            Raise(nameof(HasMemory));
+            Raise(nameof(MemoryValue));
+        }
+    }
+
+    private bool TryGetCurrentDecimal(out decimal value)
+    {
+        if (IsProgrammerMode)
+        {
+            try
+            {
+                SyncProgrammerFromDisplay();
+                value = _progValue;
+                return true;
+            }
+            catch
+            {
+                value = 0m;
+                return false;
+            }
+        }
+
+        return TryParseDisplay(out value);
+    }
 
     public void CycleAngleMode()
     {
@@ -809,8 +865,40 @@ public sealed class CalculatorViewModel : ObservableObject
     {
         var text = PasteFromClipboardAction?.Invoke();
         if (string.IsNullOrWhiteSpace(text)) return;
-        text = text.Trim().Replace(',', '.');
-        if (decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var v))
+        text = text.Trim();
+
+        if (IsProgrammerMode)
+        {
+            try
+            {
+                var clean = text.Replace(" ", "");
+                _progValue = _prog.Parse(clean, _prog.ActiveBase);
+                Display = _prog.Format(_progValue, _prog.ActiveBase);
+                _freshInput = true;
+                IsError = false;
+                ErrorMessage = "";
+                RefreshProgrammerDisplays();
+                return;
+            }
+            catch
+            {
+                try
+                {
+                    long result = _prog.Evaluate(text);
+                    _progValue = result;
+                    Display = _prog.Format(result, _prog.ActiveBase);
+                    _freshInput = true;
+                    IsError = false;
+                    ErrorMessage = "";
+                    RefreshProgrammerDisplays();
+                }
+                catch { }
+            }
+            return;
+        }
+
+        var normalized = text.Replace(',', '.');
+        if (decimal.TryParse(normalized, NumberStyles.Float, CultureInfo.InvariantCulture, out var v))
         { Display = CalculatorEngine.FormatResult(v); _freshInput = false; IsError = false; ErrorMessage = ""; return; }
         try { var result = _engine.Evaluate(text); Display = result; _freshInput = true; SyncHistory(); } catch { }
     }
@@ -819,8 +907,22 @@ public sealed class CalculatorViewModel : ObservableObject
     
     public void OpenSettings()
     {
+        if (Mode != CalculatorMode.Settings)
+            _modeBeforeSettings = Mode;
         RefreshDefaultCalcStatus();
-        SetMode(CalculatorMode.Settings);
+        Mode = CalculatorMode.Settings;
+    }
+
+    private void LeaveSettings()
+    {
+        var target = _modeBeforeSettings == CalculatorMode.Settings ? CalculatorMode.Standard : _modeBeforeSettings;
+        Mode = target;
+        if (target == CalculatorMode.Programmer)
+        {
+            SyncProgrammerFromDisplay();
+            RefreshProgrammerDisplays();
+        }
+        ModeChangedAction?.Invoke();
     }
 
     public async void RefreshDefaultCalcStatus()
@@ -895,7 +997,16 @@ public sealed class CalculatorViewModel : ObservableObject
         }
     }
 
-private static CalculatorMode ParseMode(string? value) => value?.ToLowerInvariant() switch { "scientific" or "wissenschaftlich" => CalculatorMode.Scientific, _ => CalculatorMode.Standard };
+    private static CalculatorMode ParseMode(string? value) => value?.ToLowerInvariant() switch
+    {
+        "scientific" or "wissenschaftlich" => CalculatorMode.Scientific,
+        "programmer" or "programmierer" => CalculatorMode.Programmer,
+        "graph" or "grafik" => CalculatorMode.Graph,
+        "converter" or "umrechner" => CalculatorMode.Converter,
+        "date" or "datecalculation" or "datumsberechnung" => CalculatorMode.DateCalculation,
+        "settings" or "einstellungen" => CalculatorMode.Settings,
+        _ => CalculatorMode.Standard
+    };
     private static string SymbolForOperator(string op) => op switch { "*" => "×", "/" => "÷", "-" => "−", "+" => "+", "^" => "^", _ => op };
     private static string FormatExpressionForDisplay(string expr) => expr.Replace("*", " × ").Replace("/", " ÷ ").Replace("  ", " ").Trim();
     private static string NormalizeExpression(string expr) => expr.Trim();
