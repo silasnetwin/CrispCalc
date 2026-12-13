@@ -62,7 +62,7 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,10,0" VerticalAlignment="Center">
-                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsStandardMode}" Value="True"><Setter Property="Background" Value="#4CC2FF"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsStandardMode}" Value="True"><Setter Property="Background" Value="{StaticResource AccentBrush}"/></DataTrigger></Style.Triggers></Style></Border.Style>
                                     </Border>
                                     <TextBlock Grid.Column="1" Text="Standard" VerticalAlignment="Center" />
                                 </Grid>
@@ -71,7 +71,7 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,10,0" VerticalAlignment="Center">
-                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsScientificMode}" Value="True"><Setter Property="Background" Value="#4CC2FF"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsScientificMode}" Value="True"><Setter Property="Background" Value="{StaticResource AccentBrush}"/></DataTrigger></Style.Triggers></Style></Border.Style>
                                     </Border>
                                     <TextBlock Grid.Column="1" Text="Wissenschaftlich" VerticalAlignment="Center" />
                                 </Grid>
@@ -80,7 +80,7 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,10,0" VerticalAlignment="Center">
-                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsProgrammerMode}" Value="True"><Setter Property="Background" Value="#4CC2FF"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsProgrammerMode}" Value="True"><Setter Property="Background" Value="{StaticResource AccentBrush}"/></DataTrigger></Style.Triggers></Style></Border.Style>
                                     </Border>
                                     <TextBlock Grid.Column="1" Text="Programmierer" VerticalAlignment="Center" />
                                 </Grid>
@@ -89,7 +89,7 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,10,0" VerticalAlignment="Center">
-                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsGraphMode}" Value="True"><Setter Property="Background" Value="#4CC2FF"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsGraphMode}" Value="True"><Setter Property="Background" Value="{StaticResource AccentBrush}"/></DataTrigger></Style.Triggers></Style></Border.Style>
                                     </Border>
                                     <TextBlock Grid.Column="1" Text="Grafik" VerticalAlignment="Center" />
                                 </Grid>
@@ -100,7 +100,7 @@
                             <Button Style="{StaticResource ModeMenuItemStyle}" Click="ConverterLength_Click" HorizontalContentAlignment="Stretch">
                                 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,10,0" VerticalAlignment="Center">
-                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsConverterMode}" Value="True"/><Condition Binding="{Binding SelectedCategory.Key}" Value="length"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="#4CC2FF"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
+                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsConverterMode}" Value="True"/><Condition Binding="{Binding SelectedCategory.Key}" Value="length"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="{StaticResource AccentBrush}"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
                                     </Border>
                                     <TextBlock Grid.Column="1" Text="Länge" VerticalAlignment="Center" />
                                 </Grid>
@@ -108,7 +108,7 @@
                             <Button Style="{StaticResource ModeMenuItemStyle}" Click="ConverterWeight_Click" HorizontalContentAlignment="Stretch">
                                 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,10,0" VerticalAlignment="Center">
-                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsConverterMode}" Value="True"/><Condition Binding="{Binding SelectedCategory.Key}" Value="weight"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="#4CC2FF"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
+                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsConverterMode}" Value="True"/><Condition Binding="{Binding SelectedCategory.Key}" Value="weight"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="{StaticResource AccentBrush}"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
                                     </Border>
                                     <TextBlock Grid.Column="1" Text="Gewicht &amp; Masse" VerticalAlignment="Center" />
                                 </Grid>
@@ -116,7 +116,7 @@
                             <Button Style="{StaticResource ModeMenuItemStyle}" Click="ConverterTemperature_Click" HorizontalContentAlignment="Stretch">
                                 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,10,0" VerticalAlignment="Center">
-                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsConverterMode}" Value="True"/><Condition Binding="{Binding SelectedCategory.Key}" Value="temperature"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="#4CC2FF"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
+                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsConverterMode}" Value="True"/><Condition Binding="{Binding SelectedCategory.Key}" Value="temperature"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="{StaticResource AccentBrush}"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
                                     </Border>
                                     <TextBlock Grid.Column="1" Text="Temperatur" VerticalAlignment="Center" />
                                 </Grid>
@@ -124,7 +124,7 @@
                             <Button Style="{StaticResource ModeMenuItemStyle}" Click="ConverterData_Click" HorizontalContentAlignment="Stretch">
                                 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,10,0" VerticalAlignment="Center">
-                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsConverterMode}" Value="True"/><Condition Binding="{Binding SelectedCategory.Key}" Value="data"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="#4CC2FF"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
+                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsConverterMode}" Value="True"/><Condition Binding="{Binding SelectedCategory.Key}" Value="data"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="{StaticResource AccentBrush}"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
                                     </Border>
                                     <TextBlock Grid.Column="1" Text="Daten" VerticalAlignment="Center" />
                                 </Grid>
@@ -132,7 +132,7 @@
                             <Button Style="{StaticResource ModeMenuItemStyle}" Click="ConverterTime_Click" HorizontalContentAlignment="Stretch">
                                 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,10,0" VerticalAlignment="Center">
-                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsConverterMode}" Value="True"/><Condition Binding="{Binding SelectedCategory.Key}" Value="time"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="#4CC2FF"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
+                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsConverterMode}" Value="True"/><Condition Binding="{Binding SelectedCategory.Key}" Value="time"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="{StaticResource AccentBrush}"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
                                     </Border>
                                     <TextBlock Grid.Column="1" Text="Zeit" VerticalAlignment="Center" />
                                 </Grid>
@@ -140,7 +140,7 @@
                             <Button Style="{StaticResource ModeMenuItemStyle}" Click="ConverterSpeed_Click" HorizontalContentAlignment="Stretch">
                                 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,10,0" VerticalAlignment="Center">
-                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsConverterMode}" Value="True"/><Condition Binding="{Binding SelectedCategory.Key}" Value="speed"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="#4CC2FF"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
+                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsConverterMode}" Value="True"/><Condition Binding="{Binding SelectedCategory.Key}" Value="speed"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="{StaticResource AccentBrush}"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
                                     </Border>
                                     <TextBlock Grid.Column="1" Text="Geschwindigkeit" VerticalAlignment="Center" />
                                 </Grid>
@@ -148,7 +148,7 @@
                             <Button Style="{StaticResource ModeMenuItemStyle}" Click="ConverterArea_Click" HorizontalContentAlignment="Stretch">
                                 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,10,0" VerticalAlignment="Center">
-                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsConverterMode}" Value="True"/><Condition Binding="{Binding SelectedCategory.Key}" Value="area"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="#4CC2FF"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
+                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsConverterMode}" Value="True"/><Condition Binding="{Binding SelectedCategory.Key}" Value="area"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="{StaticResource AccentBrush}"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
                                     </Border>
                                     <TextBlock Grid.Column="1" Text="Fläche" VerticalAlignment="Center" />
                                 </Grid>
@@ -156,9 +156,41 @@
                             <Button Style="{StaticResource ModeMenuItemStyle}" Click="ConverterVolume_Click" HorizontalContentAlignment="Stretch">
                                 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,10,0" VerticalAlignment="Center">
-                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsConverterMode}" Value="True"/><Condition Binding="{Binding SelectedCategory.Key}" Value="volume"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="#4CC2FF"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
+                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsConverterMode}" Value="True"/><Condition Binding="{Binding SelectedCategory.Key}" Value="volume"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="{StaticResource AccentBrush}"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
                                     </Border>
                                     <TextBlock Grid.Column="1" Text="Volumen" VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                            <Button Style="{StaticResource ModeMenuItemStyle}" Click="ConverterEnergy_Click" HorizontalContentAlignment="Stretch">
+                                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsConverterMode}" Value="True"/><Condition Binding="{Binding SelectedCategory.Key}" Value="energy"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="{StaticResource AccentBrush}"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Text="Energie" VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                            <Button Style="{StaticResource ModeMenuItemStyle}" Click="ConverterPressure_Click" HorizontalContentAlignment="Stretch">
+                                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsConverterMode}" Value="True"/><Condition Binding="{Binding SelectedCategory.Key}" Value="pressure"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="{StaticResource AccentBrush}"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Text="Druck" VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                            <Button Style="{StaticResource ModeMenuItemStyle}" Click="ConverterPower_Click" HorizontalContentAlignment="Stretch">
+                                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsConverterMode}" Value="True"/><Condition Binding="{Binding SelectedCategory.Key}" Value="power"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="{StaticResource AccentBrush}"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Text="Leistung" VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                            <Button Style="{StaticResource ModeMenuItemStyle}" Click="ConverterAngle_Click" HorizontalContentAlignment="Stretch">
+                                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsConverterMode}" Value="True"/><Condition Binding="{Binding SelectedCategory.Key}" Value="angle"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="{StaticResource AccentBrush}"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Text="Winkel" VerticalAlignment="Center" />
                                 </Grid>
                             </Button>
 
@@ -167,9 +199,18 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,10,0" VerticalAlignment="Center">
-                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsDateCalculationMode}" Value="True"><Setter Property="Background" Value="#4CC2FF"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsDateCalculationMode}" Value="True"><Setter Property="Background" Value="{StaticResource AccentBrush}"/></DataTrigger></Style.Triggers></Style></Border.Style>
                                     </Border>
                                     <TextBlock Grid.Column="1" Text="Datumsberechnung" VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                            <Button Style="{StaticResource ModeMenuItemStyle}" Click="TapeMode_Click" HorizontalContentAlignment="Stretch">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsTapeMode}" Value="True"><Setter Property="Background" Value="{StaticResource AccentBrush}"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Text="Rechenstreifen" VerticalAlignment="Center" />
                                 </Grid>
                             </Button>
 
@@ -178,7 +219,7 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,10,0" VerticalAlignment="Center">
-                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsSettingsMode}" Value="True"><Setter Property="Background" Value="#4CC2FF"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                                        <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsSettingsMode}" Value="True"><Setter Property="Background" Value="{StaticResource AccentBrush}"/></DataTrigger></Style.Triggers></Style></Border.Style>
                                     </Border>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE713;" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" />
@@ -198,7 +239,7 @@
             </StackPanel>
 
             <Button Grid.Column="2" Content="&#xE718;" FontFamily="Segoe MDL2 Assets"
-                    FontSize="14" ToolTip="Immer im Vordergrund" Click="TopMost_Click" Width="36" Height="32"
+                    FontSize="14" ToolTip="Immer im Vordergrund" AutomationProperties.Name="Immer im Vordergrund" Click="TopMost_Click" Width="36" Height="32"
                     x:Name="TopMostButton">
                 <Button.Style>
                     <Style TargetType="Button" BasedOn="{StaticResource MemoryButtonStyle}">
@@ -222,7 +263,7 @@
                 </Button.Style>
             </Button>
             <Button Grid.Column="3" x:Name="HistoryButton" Content="&#xE81C;" FontFamily="Segoe MDL2 Assets"
-                    FontSize="14" ToolTip="Verlauf" Click="HistoryToggle_Click" Width="36" Height="32">
+                    FontSize="14" ToolTip="Verlauf" AutomationProperties.Name="Verlauf" Click="HistoryToggle_Click" Width="36" Height="32">
                 <Button.Style>
                     <Style TargetType="Button" BasedOn="{StaticResource MemoryButtonStyle}">
                         <Setter Property="Visibility" Value="Visible" />
@@ -300,14 +341,33 @@
                          BorderThickness="0"
                          Background="Transparent"
                          Foreground="{StaticResource TextPrimaryBrush}"
-                         FontSize="44"
                          FontWeight="SemiBold"
                          TextAlignment="Right"
                          VerticalContentAlignment="Center"
                          Cursor="Arrow"
                          IsReadOnlyCaretVisible="False"
                          SelectionBrush="#664CC2FF"
-                         FontFamily="Segoe UI" />
+                         FontFamily="Segoe UI"
+                         AutomationProperties.Name="Anzeige"
+                         AutomationProperties.LiveSetting="Polite">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox">
+                            <Setter Property="FontSize" Value="44" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsCompactOverlay}" Value="True">
+                                    <Setter Property="FontSize" Value="34" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBox.Style>
+                    <TextBox.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Ergebnis kopieren" Command="{Binding CopyCommand}" />
+                            <MenuItem Header="Ausdruck kopieren" Command="{Binding CopyExpressionCommand}" />
+                            <MenuItem Header="Einfügen" Command="{Binding PasteCommand}" />
+                        </ContextMenu>
+                    </TextBox.ContextMenu>
+                </TextBox>
 
                 <StackPanel Margin="0,6,0,0" HorizontalAlignment="Left">
                     <StackPanel.Style>
@@ -329,7 +389,7 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,8,0" VerticalAlignment="Center">
-                                <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsHexBase}" Value="True"><Setter Property="Background" Value="#4CC2FF"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                                <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsHexBase}" Value="True"><Setter Property="Background" Value="{StaticResource AccentBrush}"/></DataTrigger></Style.Triggers></Style></Border.Style>
                             </Border>
                             <TextBlock Grid.Column="1" Text="HEX" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="2" Text="{Binding HexDisplay}" VerticalAlignment="Center" />
@@ -343,7 +403,7 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,8,0" VerticalAlignment="Center">
-                                <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsDecBase}" Value="True"><Setter Property="Background" Value="#4CC2FF"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                                <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsDecBase}" Value="True"><Setter Property="Background" Value="{StaticResource AccentBrush}"/></DataTrigger></Style.Triggers></Style></Border.Style>
                             </Border>
                             <TextBlock Grid.Column="1" Text="DEC" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="2" Text="{Binding DecDisplay}" VerticalAlignment="Center" />
@@ -357,7 +417,7 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,8,0" VerticalAlignment="Center">
-                                <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsOctBase}" Value="True"><Setter Property="Background" Value="#4CC2FF"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                                <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsOctBase}" Value="True"><Setter Property="Background" Value="{StaticResource AccentBrush}"/></DataTrigger></Style.Triggers></Style></Border.Style>
                             </Border>
                             <TextBlock Grid.Column="1" Text="OCT" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="2" Text="{Binding OctDisplay}" VerticalAlignment="Center" />
@@ -371,12 +431,19 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Border Width="3" Height="16" CornerRadius="2" Margin="0,0,8,0" VerticalAlignment="Center">
-                                <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsBinBase}" Value="True"><Setter Property="Background" Value="#4CC2FF"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                                <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsBinBase}" Value="True"><Setter Property="Background" Value="{StaticResource AccentBrush}"/></DataTrigger></Style.Triggers></Style></Border.Style>
                             </Border>
                             <TextBlock Grid.Column="1" Text="BIN" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="2" Text="{Binding BinDisplay}" TextWrapping="Wrap" VerticalAlignment="Center" />
                         </Grid>
                     </Button>
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <TextBlock Text="Unsigned:" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="4,0,8,0" />
+                        <TextBlock Text="{Binding UnsignedDecDisplay}" VerticalAlignment="Center" />
+                        <Button Style="{StaticResource MemoryButtonStyle}" Content="RoL" Margin="12,0,2,0" Command="{Binding BitwiseOperatorCommand}" CommandParameter="ROL" />
+                        <Button Style="{StaticResource MemoryButtonStyle}" Content="RoR" Margin="2,0,2,0" Command="{Binding BitwiseOperatorCommand}" CommandParameter="ROR" />
+                        <Button Style="{StaticResource MemoryButtonStyle}" Content="BSWAP" Margin="2,0,0,0" Command="{Binding UnaryCommand}" CommandParameter="BSWAP" />
+                    </StackPanel>
                 </StackPanel>
             </StackPanel>
         </Border>
@@ -588,7 +655,7 @@
                     <Button Grid.Row="0" Grid.Column="0" Style="{StaticResource OpButtonStyle}" Content="%" Command="{Binding PercentCommand}" />
                     <Button Grid.Row="0" Grid.Column="1" Style="{StaticResource OpButtonStyle}" Content="CE" Command="{Binding ClearEntryCommand}" />
                     <Button Grid.Row="0" Grid.Column="2" Style="{StaticResource OpButtonStyle}" Content="C" Command="{Binding ClearCommand}" />
-                    <Button Grid.Row="0" Grid.Column="3" Style="{StaticResource OpButtonStyle}" Content="&#xE94F;" FontFamily="Segoe MDL2 Assets" Command="{Binding BackspaceCommand}" ToolTip="Rücktaste" />
+                    <Button Grid.Row="0" Grid.Column="3" Style="{StaticResource OpButtonStyle}" Content="&#xE94F;" FontFamily="Segoe MDL2 Assets" Command="{Binding BackspaceCommand}" AutomationProperties.Name="Rücktaste" ToolTip="Rücktaste" />
 
                     <Button Grid.Row="1" Grid.Column="0" Style="{StaticResource OpButtonStyle}" Content="1/x" Command="{Binding UnaryCommand}" CommandParameter="reciprocal" />
                     <Button Grid.Row="1" Grid.Column="1" Style="{StaticResource OpButtonStyle}" Content="x²" Command="{Binding UnaryCommand}" CommandParameter="square" />
@@ -690,8 +757,9 @@
                         <Button Grid.Row="1" Grid.Column="1" Style="{StaticResource OpButtonStyle}" Content="NOR" Command="{Binding BitwiseOperatorCommand}" CommandParameter="NOR" />
                         <Button Grid.Row="1" Grid.Column="2" Style="{StaticResource OpButtonStyle}" Content="CE" Command="{Binding ClearEntryCommand}" />
                         <Button Grid.Row="1" Grid.Column="3" Style="{StaticResource OpButtonStyle}" Content="C" Command="{Binding ClearCommand}" />
-                        <Button Grid.Row="1" Grid.Column="4" Style="{StaticResource OpButtonStyle}" Content="&#xE94F;" FontFamily="Segoe MDL2 Assets" Command="{Binding BackspaceCommand}" />
+                        <Button Grid.Row="1" Grid.Column="4" Style="{StaticResource OpButtonStyle}" Content="&#xE94F;" FontFamily="Segoe MDL2 Assets" Command="{Binding BackspaceCommand}" AutomationProperties.Name="Rücktaste" />
                         <Button Grid.Row="1" Grid.Column="5" Style="{StaticResource OpButtonStyle}" Content="%" Command="{Binding PercentCommand}" />
+
 
                         <!-- Row 2 hex + operators -->
                         <Button Grid.Row="2" Grid.Column="0" Content="A" Command="{Binding DigitCommand}" CommandParameter="A">
@@ -902,7 +970,32 @@
                                 <Button Style="{StaticResource OpButtonStyle}" Content="(" Width="44" Margin="2" Click="GraphInsert_Click" />
                                 <Button Style="{StaticResource OpButtonStyle}" Content=")" Width="44" Margin="2" Click="GraphInsert_Click" />
                             </WrapPanel>
-                            <Button Style="{StaticResource MemoryButtonStyle}" Content="Nullstellen / Schnittpunkte berechnen" Margin="2,8,2,0" Click="GraphAnalyze_Click" />
+                            <WrapPanel Margin="0,6,0,0">
+                                <Button Style="{StaticResource MemoryButtonStyle}" Content="Nullstellen" Margin="2,2,2,0" Click="GraphAnalyze_Click" />
+                                <Button Style="{StaticResource MemoryButtonStyle}" Content="PNG exportieren" Margin="2,2,2,0" Click="GraphExportPng_Click" />
+                            </WrapPanel>
+                            <Expander Header="Wertetabelle" Foreground="White" Margin="2,8,2,0" IsExpanded="False">
+                                <StackPanel Margin="0,6,0,0">
+                                    <WrapPanel>
+                                        <TextBox Width="52" Margin="0,0,4,4" Text="{Binding GraphTableXMin, UpdateSourceTrigger=PropertyChanged}" ToolTip="X min" />
+                                        <TextBox Width="52" Margin="0,0,4,4" Text="{Binding GraphTableXMax, UpdateSourceTrigger=PropertyChanged}" ToolTip="X max" />
+                                        <TextBox Width="44" Margin="0,0,4,4" Text="{Binding GraphTableStep, UpdateSourceTrigger=PropertyChanged}" ToolTip="Schritt" />
+                                        <Button Style="{StaticResource MemoryButtonStyle}" Content="Erzeugen" Command="{Binding GenerateGraphTableCommand}" Margin="0,0,4,4" />
+                                        <Button Style="{StaticResource MemoryButtonStyle}" Content="Kopieren" Command="{Binding CopyGraphTableCommand}" Margin="0,0,0,4" />
+                                    </WrapPanel>
+                                    <ListBox ItemsSource="{Binding GraphTableRows}" Height="140" Background="#FF202020" BorderThickness="0" Foreground="White">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Function}" Width="70" Foreground="{StaticResource TextSecondaryBrush}" />
+                                                    <TextBlock Text="{Binding X}" Width="60" />
+                                                    <TextBlock Text="{Binding Y}" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </StackPanel>
+                            </Expander>
                         </StackPanel>
                     </Grid>
                 </Grid>
@@ -1037,6 +1130,63 @@
                     </StackPanel>
                 </Grid>
 
+                <!-- Tape mode -->
+                <Grid Grid.Column="1">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsTapeMode}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Rechenstreifen (eine Rechnung pro Zeile)" FontSize="16" FontWeight="SemiBold" Margin="4,0,0,8" Grid.ColumnSpan="2" />
+                    <TextBox Grid.Row="1" Grid.Column="0" Margin="0,0,8,0" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap"
+                             Text="{Binding TapeInput, UpdateSourceTrigger=PropertyChanged}" Background="#FF2A2A2A" Foreground="White" BorderBrush="{StaticResource BorderBrushColor}" Padding="8" FontFamily="Consolas" FontSize="14" />
+                    <Border Grid.Row="1" Grid.Column="1" Background="#FF202020" CornerRadius="6" Padding="8">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <ListBox ItemsSource="{Binding TapeLines}" Background="Transparent" BorderThickness="0" Foreground="White">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Margin="0,2">
+                                            <TextBlock Text="{Binding Expression}" Foreground="{StaticResource TextSecondaryBrush}" Width="140" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="=" Margin="6,0" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            <TextBlock Text="{Binding Result}" FontWeight="SemiBold" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <StackPanel Grid.Row="1" Margin="0,8,0,0">
+                                <TextBlock Text="{Binding TapeError}" Foreground="#FFFFB4B4" TextWrapping="Wrap" />
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Summe:" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,8,0" />
+                                    <TextBlock Text="{Binding TapeTotal}" FontSize="20" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Style="{StaticResource OpButtonStyle}" Content="Berechnen" Padding="14,8" Command="{Binding RecalculateTapeCommand}" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource MemoryButtonStyle}" Content="Kopieren" Command="{Binding CopyTapeCommand}" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource MemoryButtonStyle}" Content="Leeren" Command="{Binding ClearTapeCommand}" />
+                    </StackPanel>
+                </Grid>
+
                 <!-- Settings mode -->
                 <Grid Grid.Column="1">
                     <Grid.Style>
@@ -1105,6 +1255,28 @@
 
                             <Border Background="#FF242424" BorderBrush="{StaticResource BorderBrushColor}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
                                 <StackPanel MaxWidth="276">
+                                    <TextBlock Text="Globaler Hotkey" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" TextWrapping="Wrap" />
+                                    <CheckBox x:Name="HotkeyEnabledCheckBox" Content="Globalen Hotkey aktivieren" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" Checked="HotkeySettingChanged" Unchecked="HotkeySettingChanged" />
+                                    <TextBlock Text="Standard: Strg+Alt+C (öffnet/fokussiert CrispCalc von überall)." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,6" MaxWidth="248" />
+                                    <TextBlock Text="Änderung wird sofort angewendet. Bei Konflikt erscheint oben eine Statusmeldung." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" MaxWidth="248" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="#FF242424" BorderBrush="{StaticResource BorderBrushColor}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+                                <StackPanel MaxWidth="276">
+                                    <TextBlock Text="Akzentfarbe" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" TextWrapping="Wrap" />
+                                    <RadioButton x:Name="AccentModeSystemRadio" Content="Windows-Systemakzent verwenden" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6" Checked="AccentSettingChanged" />
+                                    <RadioButton x:Name="AccentModeCustomRadio" Content="Eigene Farbe verwenden" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" Checked="AccentSettingChanged" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBox x:Name="AccentColorBox" Width="110" Text="#FF4CC2FF" Margin="0,0,8,0" />
+                                        <Button Content="Anwenden" Style="{StaticResource MemoryButtonStyle}" Click="AccentApply_Click" />
+                                    </StackPanel>
+                                    <TextBlock Text="Hex-Farbe z. B. #FF4CC2FF. Wirkt auf Highlights/aktive Elemente." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" MaxWidth="248" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="#FF242424" BorderBrush="{StaticResource BorderBrushColor}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+                                <StackPanel MaxWidth="276">
                                     <TextBlock Text="Über CrispCalc" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" TextWrapping="Wrap" />
                                     <TextBlock Margin="0,0,0,4" TextWrapping="Wrap"><Run Text="Version: " Foreground="{StaticResource TextSecondaryBrush}"/><Run Text="{Binding AppVersion, Mode=OneWay}" /></TextBlock>
                                     <TextBlock Text="Installationspfad:" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,2" />
@@ -1130,14 +1302,56 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <TextBlock Text="Verlauf" FontSize="14" FontWeight="SemiBold" Margin="4,2,4,8" />
-                    <ListBox Grid.Row="1" ItemsSource="{Binding History}" Background="Transparent" BorderThickness="0"
+                    <ListBox x:Name="HistoryList" Grid.Row="1" ItemsSource="{Binding History}" Background="Transparent" BorderThickness="0"
                              Foreground="{StaticResource TextPrimaryBrush}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="0,2" />
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            </Style>
+                        </ListBox.ItemContainerStyle>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Margin="2,4">
-                                    <TextBlock Text="{Binding Expression}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="{Binding Result}" FontSize="16" FontWeight="SemiBold" />
-                                </StackPanel>
+                                <Button Command="{Binding DataContext.UseHistoryEntryCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                        CommandParameter="{Binding}"
+                                        Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                        Background="Transparent" BorderThickness="0" Padding="4" HorizontalContentAlignment="Stretch" Cursor="Hand">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="#22FFFFFF" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                    <Button.ContextMenu>
+                                        <ContextMenu DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
+                                            <MenuItem Header="Ergebnis verwenden"
+                                                      Command="{Binding UseHistoryEntryCommand}"
+                                                      CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                            <MenuItem Header="Ergebnis kopieren"
+                                                      Command="{Binding CopyHistoryResultCommand}"
+                                                      CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                            <MenuItem Header="Ausdruck kopieren"
+                                                      Command="{Binding CopyHistoryExpressionCommand}"
+                                                      CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                            <Separator />
+                                            <MenuItem Header="Eintrag löschen"
+                                                      Command="{Binding DeleteHistoryEntryCommand}"
+                                                      CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                        </ContextMenu>
+                                    </Button.ContextMenu>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Expression}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Result}" FontSize="16" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Button>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
@@ -1148,4 +1362,3 @@
         </Grid>
     </Grid>
 </Window>
-

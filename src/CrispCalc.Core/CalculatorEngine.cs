@@ -34,6 +34,14 @@ public sealed class CalculatorEngine
 
     public void ClearHistory() => _history.Clear();
 
+    public void RemoveHistoryEntry(CalcHistoryEntry entry) => _history.Remove(entry);
+
+    public void LoadHistory(IEnumerable<CalcHistoryEntry> entries)
+    {
+        _history.Clear();
+        _history.AddRange(entries.Take(100));
+    }
+
     public static string FormatResult(decimal value)
     {
         if (value == 0m) return "0";

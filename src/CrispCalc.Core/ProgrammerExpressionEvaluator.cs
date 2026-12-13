@@ -33,7 +33,7 @@ internal sealed class ProgrammerExpressionEvaluator
                 string word = input[start..i];
                 string upper = word.ToUpperInvariant();
 
-                if (upper is "AND" or "OR" or "XOR" or "NOT" or "NAND" or "NOR" or "MOD" or "LSH" or "RSH")
+                if (upper is "AND" or "OR" or "XOR" or "NOT" or "NAND" or "NOR" or "MOD" or "LSH" or "RSH" or "ROL" or "ROR" or "BSWAP")
                 {
                     list.Add(new Tok(Kind.Ident, upper));
                     continue;
@@ -87,21 +87,21 @@ internal sealed class ProgrammerExpressionEvaluator
 
     private static int Prec(string op) => op.ToUpperInvariant() switch
     {
-        "NOT" or "UNOT" or "UPLUS" or "UMINUS" => 7,
+        "NOT" or "BSWAP" or "UNOT" or "UPLUS" or "UMINUS" => 7,
         "*" or "/" or "%" or "MOD" => 6,
         "+" or "-" => 5,
-        "LSH" or "RSH" => 4,
+        "LSH" or "RSH" or "ROL" or "ROR" => 4,
         "AND" or "NAND" => 3,
         "XOR" => 2,
         "OR" or "NOR" => 1,
         _ => 0
     };
 
-    private static bool IsRightAssoc(string op) => op is "UNOT" or "UPLUS" or "UMINUS" or "NOT";
+    private static bool IsRightAssoc(string op) => op is "UNOT" or "UPLUS" or "UMINUS" or "NOT" or "BSWAP";
 
-    private static bool IsUnaryIdent(string op) => op is "NOT";
+    private static bool IsUnaryIdent(string op) => op is "NOT" or "BSWAP";
 
-    private static bool IsBinaryIdent(string op) => op is "AND" or "OR" or "XOR" or "NAND" or "NOR" or "LSH" or "RSH" or "MOD";
+    private static bool IsBinaryIdent(string op) => op is "AND" or "OR" or "XOR" or "NAND" or "NOR" or "LSH" or "RSH" or "MOD" or "ROL" or "ROR";
 
     private List<Tok> ToRpn(List<Tok> tokens)
     {
@@ -125,7 +125,8 @@ internal sealed class ProgrammerExpressionEvaluator
                 if (IsUnaryIdent(op))
                 {
                     // unary
-                    PushOp(ops, output, new Tok(Kind.Operator, "UNOT"));
+                    string mapped = op == "NOT" ? "UNOT" : op;
+                    PushOp(ops, output, new Tok(Kind.Operator, mapped));
                     prev = t;
                     continue;
                 }
@@ -222,6 +223,9 @@ internal sealed class ProgrammerExpressionEvaluator
                 case "NOR": Require(st, 2); { var b = st.Pop(); var a = st.Pop(); st.Push(_engine.Normalize(~(a | b))); } break;
                 case "LSH": Require(st, 2); { var b = (int)st.Pop(); var a = st.Pop(); st.Push(_engine.Normalize(a << (b & 63))); } break;
                 case "RSH": Require(st, 2); { var b = (int)st.Pop(); var a = st.Pop(); st.Push(_engine.Normalize(a >> (b & 63))); } break;
+                case "ROL": Require(st, 2); { var b = (int)st.Pop(); var a = st.Pop(); st.Push(_engine.RotateLeft(a, b)); } break;
+                case "ROR": Require(st, 2); { var b = (int)st.Pop(); var a = st.Pop(); st.Push(_engine.RotateRight(a, b)); } break;
+                case "BSWAP": Require(st, 1); { var a = st.Pop(); st.Push(_engine.ByteSwap(a)); } break;
                 default: throw new CalcException($"Unbekannter Operator: {t.Text}");
             }
         }

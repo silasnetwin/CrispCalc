@@ -21,3 +21,7 @@ public sealed class GraphFunctionItem : ObservableObject
     public bool IsVisible { get => _isVisible; set => SetProperty(ref _isVisible, value); }
     public string Analysis { get => _analysis; set => SetProperty(ref _analysis, value); }
 }
+
+public sealed record GraphTableRow(string Function, string X, string Y);
+
+public sealed record TapeLine(string Expression, string Result, string Error);
