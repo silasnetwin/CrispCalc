@@ -1281,6 +1281,11 @@
                                     <TextBlock Margin="0,0,0,4" TextWrapping="Wrap"><Run Text="Version: " Foreground="{StaticResource TextSecondaryBrush}"/><Run Text="{Binding AppVersion, Mode=OneWay}" /></TextBlock>
                                     <TextBlock Text="Installationspfad:" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,2" />
                                     <TextBlock Text="{Binding InstallPath}" TextWrapping="Wrap" Margin="0,0,0,10" ToolTip="{Binding InstallPath}" MaxWidth="248" />
+                                    <TextBlock Text="{Binding UpdateStatusMessage}" TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <WrapPanel Margin="0,0,0,8">
+                                        <Button Content="Nach Updates suchen" Style="{StaticResource MemoryButtonStyle}" Command="{Binding CheckForUpdatesCommand}" Margin="0,0,8,6" />
+                                        <Button Content="Update installieren" Style="{StaticResource MemoryButtonStyle}" Command="{Binding DownloadAndInstallUpdateCommand}" Margin="0,0,0,6" />
+                                    </WrapPanel>
                                     <WrapPanel>
                                         <TextBlock Margin="0,0,14,6"><Hyperlink NavigateUri="https://github.com/silasnetwin/CrispCalc" RequestNavigate="Hyperlink_RequestNavigate">GitHub</Hyperlink></TextBlock>
                                         <TextBlock Margin="0,0,0,6"><Hyperlink NavigateUri="https://silasnet.win" RequestNavigate="Hyperlink_RequestNavigate">silasnet.win</Hyperlink></TextBlock>

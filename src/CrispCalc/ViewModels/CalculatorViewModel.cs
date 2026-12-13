@@ -82,6 +82,9 @@ public sealed class CalculatorViewModel : ObservableObject
         DisableDefaultCalcReplacementCommand = new RelayCommand(DisableDefaultCalcReplacement);
         RefreshDefaultCalcStatusCommand = new RelayCommand(RefreshDefaultCalcStatus);
         RefreshDefaultCalcStatus();
+        CheckForUpdatesCommand = new RelayCommand(() => _ = CheckForUpdatesAsync());
+        DownloadAndInstallUpdateCommand = new RelayCommand(() => _ = DownloadAndInstallUpdateAsync());
+        OpenReleasePageCommand = new RelayCommand(OpenReleasePage);
         ToggleCompactOverlayCommand = new RelayCommand(ToggleCompactOverlay);
         InsertConstantCommand = new RelayCommand(p => InsertConstant(p?.ToString() ?? ""));
         ParenthesisCommand = new RelayCommand(p => InsertParenthesis(p?.ToString() ?? ""));
@@ -152,7 +155,16 @@ public sealed class CalculatorViewModel : ObservableObject
         private set => SetProperty(ref _defaultCalcStatusBadge, value);
     }
 
-    public string AppVersion => "v1.0.0";
+    public string AppVersion => "v" + (System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.2.0");
+    private bool _isUpdateBusy;
+    private bool _isUpdateAvailable;
+    private string _updateStatusMessage = "Noch nicht geprüft.";
+    private string _updateAvailableVersion = "";
+    private UpdateCheckResult? _lastUpdateCheck;
+    public bool IsUpdateBusy { get => _isUpdateBusy; private set => SetProperty(ref _isUpdateBusy, value); }
+    public bool IsUpdateAvailable { get => _isUpdateAvailable; private set => SetProperty(ref _isUpdateAvailable, value); }
+    public string UpdateStatusMessage { get => _updateStatusMessage; private set => SetProperty(ref _updateStatusMessage, value); }
+    public string UpdateAvailableVersion { get => _updateAvailableVersion; private set => SetProperty(ref _updateAvailableVersion, value); }
     public string InstallPath => Environment.ExpandEnvironmentVariables(@"%LocalAppData%\Programs\CrispCalc\CrispCalc.exe");
     public string GitHubUrl => "https://github.com/silasnetwin/CrispCalc";
     public string WebsiteUrl => "https://silasnet.win";
@@ -301,6 +313,9 @@ public sealed class CalculatorViewModel : ObservableObject
     public RelayCommand EnableDefaultCalcReplacementCommand { get; }
     public RelayCommand DisableDefaultCalcReplacementCommand { get; }
     public RelayCommand RefreshDefaultCalcStatusCommand { get; }
+    public RelayCommand CheckForUpdatesCommand { get; }
+    public RelayCommand DownloadAndInstallUpdateCommand { get; }
+    public RelayCommand OpenReleasePageCommand { get; }
     public RelayCommand ToggleCompactOverlayCommand { get; }
     public RelayCommand InsertConstantCommand { get; }
     public RelayCommand ParenthesisCommand { get; }
@@ -434,6 +449,62 @@ public sealed class CalculatorViewModel : ObservableObject
             sb.AppendLine($"{line.Expression} = {line.Result}");
         sb.AppendLine($"Summe = {TapeTotal}");
         CopyToClipboardAction?.Invoke(sb.ToString());
+    }
+
+    public async Task CheckForUpdatesAsync()
+    {
+        if (IsUpdateBusy) return;
+        IsUpdateBusy = true;
+        UpdateStatusMessage = "Suche nach Updates...";
+        try
+        {
+            var result = await UpdateService.CheckForUpdatesAsync();
+            _lastUpdateCheck = result;
+            IsUpdateAvailable = result.UpdateAvailable;
+            UpdateAvailableVersion = result.LatestVersion;
+            UpdateStatusMessage = result.Message;
+        }
+        catch (Exception ex)
+        {
+            IsUpdateAvailable = false;
+            UpdateStatusMessage = "Update-Prüfung fehlgeschlagen: " + ex.Message;
+        }
+        finally
+        {
+            IsUpdateBusy = false;
+        }
+    }
+
+    public async Task DownloadAndInstallUpdateAsync()
+    {
+        if (IsUpdateBusy || _lastUpdateCheck == null || !_lastUpdateCheck.UpdateAvailable) return;
+        if (string.IsNullOrWhiteSpace(_lastUpdateCheck.DownloadUrl))
+        {
+            OpenReleasePage();
+            return;
+        }
+
+        IsUpdateBusy = true;
+        UpdateStatusMessage = "Update wird heruntergeladen...";
+        try
+        {
+            var path = await UpdateService.DownloadUpdateAsync(_lastUpdateCheck.DownloadUrl!, _lastUpdateCheck.AssetName);
+            UpdateStatusMessage = "Update heruntergeladen. Installation wird gestartet...";
+            UpdateService.LaunchInstallerAndExit(path);
+            System.Windows.Application.Current?.Dispatcher.Invoke(() => System.Windows.Application.Current.Shutdown());
+        }
+        catch (Exception ex)
+        {
+            UpdateStatusMessage = "Update fehlgeschlagen: " + ex.Message;
+            IsUpdateBusy = false;
+        }
+    }
+
+    private void OpenReleasePage()
+    {
+        var url = _lastUpdateCheck?.ReleasePageUrl;
+        if (string.IsNullOrWhiteSpace(url)) url = "https://github.com/silasnetwin/CrispCalc/releases/latest";
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
     }
 
     // -------- Converter --------

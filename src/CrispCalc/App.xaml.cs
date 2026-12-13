@@ -61,6 +61,7 @@ public partial class App : Application
     private static bool HandleInstallCommand(string[] args)
     {
         if (args.Length == 0) return false;
+        bool silent = args.Any(a => string.Equals(a, "--silent", StringComparison.OrdinalIgnoreCase));
 
         foreach (var arg in args)
         {
@@ -69,13 +70,15 @@ public partial class App : Application
                 try
                 {
                     InstallSelf();
-                    MessageBox.Show("CrispCalc wurde installiert.\n\nDu findest es im Startmenü und unter „Installierte Apps“. ",
-                        "CrispCalc", MessageBoxButton.OK, MessageBoxImage.Information);
+                    if (!silent)
+                        MessageBox.Show("CrispCalc wurde installiert.\n\nDu findest es im Startmenü und unter \"Installierte Apps\".",
+                            "CrispCalc", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Installation fehlgeschlagen:\n" + ex.Message,
-                        "CrispCalc", MessageBoxButton.OK, MessageBoxImage.Error);
+                    if (!silent)
+                        MessageBox.Show("Installation fehlgeschlagen:\n" + ex.Message,
+                            "CrispCalc", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
                 return true;
             }
@@ -88,8 +91,9 @@ public partial class App : Application
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Deinstallation fehlgeschlagen:\n" + ex.Message,
-                        "CrispCalc", MessageBoxButton.OK, MessageBoxImage.Error);
+                    if (!silent)
+                        MessageBox.Show("Deinstallation fehlgeschlagen:\n" + ex.Message,
+                            "CrispCalc", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
                 return true;
             }
@@ -97,7 +101,6 @@ public partial class App : Application
 
         return false;
     }
-
     internal static string GetCurrentExePath()
     {
         return Environment.ProcessPath

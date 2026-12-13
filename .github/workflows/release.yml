@@ -1,0 +1,49 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore CrispCalc.slnx
+
+      - name: Test
+        run: dotnet test tests/CrispCalc.Core.Tests/CrispCalc.Core.Tests.csproj -c Release --verbosity normal
+
+      - name: Publish (framework-dependent win-x64)
+        run: dotnet publish src/CrispCalc/CrispCalc.csproj -p:PublishProfile=win-x64-framework-dependent -c Release
+
+      - name: Package zip
+        shell: pwsh
+        run: |
+          $out = "src/CrispCalc/bin/Publish/win-x64-framework-dependent"
+          if (!(Test-Path $out)) { throw "Publish output not found: $out" }
+          Compress-Archive -Path "$out/*" -DestinationPath "CrispCalc-win-x64-framework-dependent.zip" -Force
+          Copy-Item "$out/CrispCalc.exe" "CrispCalc-win-x64-framework-dependent.exe" -Force
+
+      - name: Upload release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            CrispCalc-win-x64-framework-dependent.zip
+            CrispCalc-win-x64-framework-dependent.exe
+          generate_release_notes: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
