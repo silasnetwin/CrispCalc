@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Linq;
 using CrispCalc.Core;
 using CrispCalc.Infrastructure;
 
@@ -35,6 +36,7 @@ public sealed class CalculatorViewModel : ObservableObject
     private string _decDisplay = "0";
     private string _octDisplay = "0";
     private string _binDisplay = "0";
+    private string _unsignedDecDisplay = "0";
     private long _progValue;
     private bool _isDefaultCalcReplacementEnabled;
     private bool _removeWindowsCalculatorApp;
@@ -63,8 +65,13 @@ public sealed class CalculatorViewModel : ObservableObject
         MemorySubtractCommand = new RelayCommand(() => MemoryDelta(-1));
         MemoryStoreCommand = new RelayCommand(MemoryStore);
         ClearHistoryCommand = new RelayCommand(() => { _engine.ClearHistory(); History.Clear(); });
+        UseHistoryEntryCommand = new RelayCommand(p => UseHistoryEntry(p as CalcHistoryEntry));
+        DeleteHistoryEntryCommand = new RelayCommand(p => DeleteHistoryEntry(p as CalcHistoryEntry));
+        CopyHistoryExpressionCommand = new RelayCommand(p => { if (p is CalcHistoryEntry h) CopyToClipboardAction?.Invoke(h.Expression); });
+        CopyHistoryResultCommand = new RelayCommand(p => { if (p is CalcHistoryEntry h) CopyToClipboardAction?.Invoke(h.Result); });
         CycleAngleModeCommand = new RelayCommand(CycleAngleMode);
         CopyCommand = new RelayCommand(CopyToClipboard);
+        CopyExpressionCommand = new RelayCommand(CopyExpressionToClipboard);
         PasteCommand = new RelayCommand(PasteFromClipboard);
         SetModeCommand = new RelayCommand(p => SetMode(ParseMode(p?.ToString())));
         ToggleSecondFunctionCommand = new RelayCommand(() => IsSecondFunction = !IsSecondFunction);
@@ -85,6 +92,9 @@ public sealed class CalculatorViewModel : ObservableObject
         AddGraphFunctionCommand = new RelayCommand(AddGraphFunction);
         RemoveGraphFunctionCommand = new RelayCommand(p => RemoveGraphFunction(p as GraphFunctionItem));
         ToggleGraphFunctionCommand = new RelayCommand(p => { if (p is GraphFunctionItem g) { g.IsVisible = !g.IsVisible; Raise(nameof(GraphFunctions)); GraphFunctionsChanged?.Invoke(); } });
+        GenerateGraphTableCommand = new RelayCommand(GenerateGraphTable);
+        ExportGraphPngCommand = new RelayCommand(() => ExportGraphPngAction?.Invoke());
+        CopyGraphTableCommand = new RelayCommand(CopyGraphTableToClipboard);
         NewGraphExpression = "sin(x)";
         GraphFunctions = new ObservableCollection<GraphFunctionItem>();
         _selectedCategory = UnitConverterEngine.Categories.First();
@@ -128,7 +138,7 @@ public sealed class CalculatorViewModel : ObservableObject
     public string SettingsStatusMessage
     {
         get => _settingsStatusMessage;
-        private set => SetProperty(ref _settingsStatusMessage, value);
+        set => SetProperty(ref _settingsStatusMessage, value);
     }
 
     public string DefaultCalcStatusBadge
@@ -231,6 +241,7 @@ public sealed class CalculatorViewModel : ObservableObject
     public string DecDisplay { get => _decDisplay; private set => SetProperty(ref _decDisplay, value); }
     public string OctDisplay { get => _octDisplay; private set => SetProperty(ref _octDisplay, value); }
     public string BinDisplay { get => _binDisplay; private set => SetProperty(ref _binDisplay, value); }
+    public string UnsignedDecDisplay { get => _unsignedDecDisplay; private set => SetProperty(ref _unsignedDecDisplay, value); }
     public string WordSizeLabel => _prog.WordSize.ToString().ToUpperInvariant();
     public string ActiveBaseLabel => _prog.ActiveBase switch { NumberBase.Hexadecimal => "HEX", NumberBase.Decimal => "DEC", NumberBase.Octal => "OCT", NumberBase.Binary => "BIN", _ => "DEC" };
     public bool IsHexBase => _prog.ActiveBase == NumberBase.Hexadecimal;
@@ -267,8 +278,13 @@ public sealed class CalculatorViewModel : ObservableObject
     public RelayCommand MemorySubtractCommand { get; }
     public RelayCommand MemoryStoreCommand { get; }
     public RelayCommand ClearHistoryCommand { get; }
+    public RelayCommand UseHistoryEntryCommand { get; }
+    public RelayCommand DeleteHistoryEntryCommand { get; }
+    public RelayCommand CopyHistoryExpressionCommand { get; }
+    public RelayCommand CopyHistoryResultCommand { get; }
     public RelayCommand CycleAngleModeCommand { get; }
     public RelayCommand CopyCommand { get; }
+    public RelayCommand CopyExpressionCommand { get; }
     public RelayCommand PasteCommand { get; }
     public RelayCommand SetModeCommand { get; }
     public RelayCommand ToggleSecondFunctionCommand { get; }
@@ -288,8 +304,20 @@ public sealed class CalculatorViewModel : ObservableObject
     public RelayCommand AddGraphFunctionCommand { get; }
     public RelayCommand RemoveGraphFunctionCommand { get; }
     public RelayCommand ToggleGraphFunctionCommand { get; }
+    public RelayCommand GenerateGraphTableCommand { get; }
+    public RelayCommand ExportGraphPngCommand { get; }
+    public RelayCommand CopyGraphTableCommand { get; }
 
     public ObservableCollection<GraphFunctionItem> GraphFunctions { get; private set; } = new();
+    public ObservableCollection<GraphTableRow> GraphTableRows { get; } = new();
+    private string _graphTableXMin = "-10";
+    private string _graphTableXMax = "10";
+    private string _graphTableStep = "1";
+    public string GraphTableXMin { get => _graphTableXMin; set => SetProperty(ref _graphTableXMin, value); }
+    public string GraphTableXMax { get => _graphTableXMax; set => SetProperty(ref _graphTableXMax, value); }
+    public string GraphTableStep { get => _graphTableStep; set => SetProperty(ref _graphTableStep, value); }
+    public Action? ExportGraphPngAction { get; set; }
+    public Func<string?>? SaveGraphPngPathAction { get; set; }
     private string _newGraphExpression = "sin(x)";
     private CalculatorMode _modeBeforeSettings = CalculatorMode.Standard;
     public string NewGraphExpression { get => _newGraphExpression; set => SetProperty(ref _newGraphExpression, value); }
@@ -319,6 +347,40 @@ public sealed class CalculatorViewModel : ObservableObject
         GraphFunctionsChanged?.Invoke();
     }
 
+    public void GenerateGraphTable()
+    {
+        GraphTableRows.Clear();
+        var visible = GraphFunctions.Where(f => f.IsVisible).ToList();
+        if (visible.Count == 0) return;
+        if (!double.TryParse((GraphTableXMin ?? string.Empty).Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double xMin)) xMin = -10;
+        if (!double.TryParse((GraphTableXMax ?? string.Empty).Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double xMax)) xMax = 10;
+        if (!double.TryParse((GraphTableStep ?? string.Empty).Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double step)) step = 1;
+        if (step <= 0) step = 1;
+        if (xMax < xMin) (xMin, xMax) = (xMax, xMin);
+        int maxRows = 500;
+        int count = 0;
+        for (double x = xMin; x <= xMax + step / 2 && count < maxRows; x += step, count++)
+        {
+            double xr = Math.Round(x, 10);
+            foreach (var f in visible)
+            {
+                if (f.Expression.TryEvaluate(xr, AngleMode, out double y))
+                    GraphTableRows.Add(new GraphTableRow(f.ExpressionText, xr.ToString("0.####", CultureInfo.InvariantCulture), y.ToString("0.#######", CultureInfo.InvariantCulture)));
+                else
+                    GraphTableRows.Add(new GraphTableRow(f.ExpressionText, xr.ToString("0.####", CultureInfo.InvariantCulture), "—"));
+            }
+        }
+    }
+
+    public void CopyGraphTableToClipboard()
+    {
+        if (GraphTableRows.Count == 0) return;
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("Funktion\tx\ty");
+        foreach (var row in GraphTableRows)
+            sb.AppendLine($"{row.Function}\t{row.X}\t{row.Y}");
+        CopyToClipboardAction?.Invoke(sb.ToString());
+    }
     // -------- Converter --------
     public IReadOnlyList<UnitCategory> ConverterCategories => UnitConverterEngine.Categories;
     private UnitCategory? _selectedCategory;
@@ -613,6 +675,11 @@ public sealed class CalculatorViewModel : ObservableObject
                 ApplyProgrammerUnary("NOT");
                 return;
             }
+            if (op.Equals("BSWAP", StringComparison.OrdinalIgnoreCase))
+            {
+                ApplyProgrammerUnary("BSWAP");
+                return;
+            }
             // ignore non-programmer unary ops
         }
         try
@@ -848,10 +915,26 @@ public sealed class CalculatorViewModel : ObservableObject
     public void CopyToClipboard()
     {
         string text = IsConverterMode ? (IsConverterTopActive ? ConverterInput : ConverterResult) : Display;
-        text = text.Replace(" ", "").Replace(" ", "");
+        text = NormalizeCopyText(text);
         CopyToClipboardAction?.Invoke(text);
     }
 
+    public void CopyExpressionToClipboard()
+    {
+        string result = IsConverterMode ? (IsConverterTopActive ? ConverterInput : ConverterResult) : Display;
+        result = NormalizeCopyText(result);
+        string expr = (Expression ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(expr))
+        {
+            CopyToClipboardAction?.Invoke(result);
+            return;
+        }
+        string text = expr.EndsWith("=") ? expr + " " + result : expr + " = " + result;
+        CopyToClipboardAction?.Invoke(text);
+    }
+
+    private static string NormalizeCopyText(string text)
+        => (text ?? string.Empty).Replace(" ", "").Replace("\u00A0", "").Replace("\u202F", "");
     public void SetDisplayValue(decimal value)
     {
         if (IsError) { ClearAll(); }
@@ -897,8 +980,7 @@ public sealed class CalculatorViewModel : ObservableObject
             return;
         }
 
-        var normalized = text.Replace(',', '.');
-        if (decimal.TryParse(normalized, NumberStyles.Float, CultureInfo.InvariantCulture, out var v))
+        if (NumberInputNormalizer.TryParseDecimal(text, out var v))
         { Display = CalculatorEngine.FormatResult(v); _freshInput = false; IsError = false; ErrorMessage = ""; return; }
         try { var result = _engine.Evaluate(text); Display = result; _freshInput = true; SyncHistory(); } catch { }
     }
@@ -1036,6 +1118,46 @@ public sealed class CalculatorViewModel : ObservableObject
     private void ClearErrorIfNeeded() { if (IsError) ClearAll(); }
     private void SyncHistory() { History.Clear(); foreach (var item in _engine.History.Take(50)) History.Add(item); }
 
+    public void UseHistoryEntry(CalcHistoryEntry? entry)
+    {
+        if (entry is null) return;
+        if (IsConverterMode || IsDateCalculationMode || IsGraphMode || IsSettingsMode) return;
+        if (IsError) ClearAll();
+        if (IsProgrammerMode)
+        {
+            try
+            {
+                _progValue = _prog.Parse(entry.Result.Replace(" ", ""), _prog.ActiveBase);
+                Display = _prog.Format(_progValue, _prog.ActiveBase);
+                _freshInput = true;
+                RefreshProgrammerDisplays();
+            }
+            catch { }
+            return;
+        }
+        Display = entry.Result;
+        _freshInput = true;
+        IsError = false;
+        ErrorMessage = "";
+    }
+
+    public void DeleteHistoryEntry(CalcHistoryEntry? entry)
+    {
+        if (entry is null) return;
+        _engine.RemoveHistoryEntry(entry);
+        History.Remove(entry);
+    }
+
+    public void LoadHistory(IEnumerable<(string Expression, string Result)> entries)
+    {
+        var items = entries.Select(e => new CalcHistoryEntry(e.Expression, e.Result, DateTime.Now)).ToList();
+        _engine.LoadHistory(items);
+        SyncHistory();
+    }
+
+    public IReadOnlyList<(string Expression, string Result)> ExportHistoryForSettings()
+        => History.Select(h => (h.Expression, h.Result)).Take(100).ToList();
+
     // ---------------- Programmer mode ----------------
 
     private static NumberBase ParseBase(string? value) => value?.ToUpperInvariant() switch
@@ -1121,6 +1243,7 @@ public sealed class CalculatorViewModel : ObservableObject
         DecDisplay = _prog.Format(v, NumberBase.Decimal);
         OctDisplay = _prog.Format(v, NumberBase.Octal);
         BinDisplay = _prog.Format(v, NumberBase.Binary);
+        UnsignedDecDisplay = _prog.FormatUnsignedDecimal(v);
         Raise(nameof(CurrentProgrammerValue));
     }
 
@@ -1157,7 +1280,7 @@ public sealed class CalculatorViewModel : ObservableObject
         ClearErrorIfNeeded();
         string mapped = op.ToUpperInvariant() switch
         {
-            "AND" or "OR" or "XOR" or "NAND" or "NOR" or "LSH" or "RSH" or "MOD" => op.ToUpperInvariant(),
+            "AND" or "OR" or "XOR" or "NAND" or "NOR" or "LSH" or "RSH" or "ROL" or "ROR" or "MOD" => op.ToUpperInvariant(),
             "<<" => "LSH",
             ">>" => "RSH",
             "+" or "-" or "*" or "/" or "%" => op.ToUpperInvariant(),
@@ -1224,6 +1347,7 @@ public sealed class CalculatorViewModel : ObservableObject
             {
                 "NOT" => _prog.Normalize(~value),
                 "NEG" or "PLUSMINUS" => _prog.Normalize(-value),
+                "BSWAP" => _prog.ByteSwap(value),
                 _ => throw new CalcException($"Unbekannte Operation: {op}")
             };
             _progValue = result;

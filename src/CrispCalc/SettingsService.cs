@@ -13,6 +13,16 @@ public sealed class AppSettings
     public double Left { get; set; } = 100;
     public double Top { get; set; } = 100;
     public bool IsMaximized { get; set; }
+    public List<HistoryItemSetting> History { get; set; } = new();
+    public bool HotkeyEnabled { get; set; } = true;
+    public string HotkeyModifiers { get; set; } = "Ctrl+Alt";
+    public string HotkeyKey { get; set; } = "C";
+}
+
+public sealed class HistoryItemSetting
+{
+    public string Expression { get; set; } = "";
+    public string Result { get; set; } = "";
 }
 
 public static class SettingsService

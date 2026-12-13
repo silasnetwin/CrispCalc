@@ -78,7 +78,26 @@ public static class UnitConverterEngine
             }),
             new("volume", "Volumen", new List<UnitDef>
             {
-                U("ml","ml",0.001m), U("l","l",1m), U("m3","m³",1000m), U("galus","Gallone (US)",3.785411784m), U("galuk","Gallone (UK)",4.54609m)
+                U("ml","ml",0.001m), U("l","l",1m), U("m3","m3",1000m), U("galus","Gallone (US)",3.785411784m), U("galuk","Gallone (UK)",4.54609m)
+            }),
+            new("energy", "Energie", new List<UnitDef>
+            {
+                U("J","Joule",1m), U("kJ","Kilojoule",1000m), U("cal","Kalorie",4.184m), U("kcal","Kilokalorie",4184m),
+                U("Wh","Wattstunde",3600m), U("kWh","Kilowattstunde",3600000m), U("BTU","BTU",1055.05585262m)
+            }),
+            new("pressure", "Druck", new List<UnitDef>
+            {
+                U("Pa","Pascal",1m), U("kPa","Kilopascal",1000m), U("bar","Bar",100000m), U("psi","psi",6894.757293168m),
+                U("atm","Atmosphäre",101325m), U("mmHg","mmHg",133.322368421m)
+            }),
+            new("power", "Leistung", new List<UnitDef>
+            {
+                U("W","Watt",1m), U("kW","Kilowatt",1000m), U("hp_mech","PS (mechanisch)",745.699871582m),
+                U("hp_metric","PS (metrisch)",735.49875m), U("BTUh","BTU/h",0.293071070172m)
+            }),
+            new("angle", "Winkel", new List<UnitDef>
+            {
+                U("deg","Grad",1m), U("rad","Radiant",57.295779513082320876798154814m), U("grad","Gon",0.9m), U("turn","Umdrehung",360m)
             })
         };
     }

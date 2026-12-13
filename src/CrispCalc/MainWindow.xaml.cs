@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Interop;
+using System.Runtime.InteropServices;
 using CrispCalc.Infrastructure;
 using CrispCalc.ViewModels;
 
@@ -11,6 +13,10 @@ public partial class MainWindow : Window
     private double _lastNormalWidth = 380;
     private double _lastNormalHeight = 600;
     private bool _historyWasOpen;
+    private HwndSource? _hwndSource;
+    private const int HotkeyId = 0xC51C;
+    private const int WM_HOTKEY = 0x0312;
+    private bool _hotkeyRegistered;
 
     private readonly AppSettings _settings;
 
@@ -32,10 +38,12 @@ public partial class MainWindow : Window
         _vm.ModeChangedAction = ApplyModeWindowSize;
         _vm.GraphFunctionsChanged = () => GraphPlot.InvalidateVisual();
         _vm.GraphFunctions.CollectionChanged += (_, _) => GraphPlot.InvalidateVisual();
+        _vm.ExportGraphPngAction = ExportGraphPng;
 
         WindowBackdrop.Apply(this, darkMode: true, backdropType: 2);
         Loaded += MainWindow_Loaded;
         Closing += MainWindow_Closing;
+        SourceInitialized += MainWindow_SourceInitialized;
     }
 
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -58,6 +66,9 @@ public partial class MainWindow : Window
 
             _vm.SetAngleMode(_settings.AngleMode);
             RestoreMode(_settings.Mode, _settings.ConverterCategory);
+            if (_settings.History?.Count > 0)
+                _vm.LoadHistory(_settings.History.Select(h => (h.Expression, h.Result)));
+            HotkeyEnabledCheckBox.IsChecked = _settings.HotkeyEnabled;
 
             if (_settings.IsMaximized)
                 WindowState = WindowState.Maximized;
@@ -86,6 +97,8 @@ public partial class MainWindow : Window
     {
         try
         {
+            UnregisterGlobalHotkey();
+            _hwndSource?.RemoveHook(WndProc);
             var bounds = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
             _settings.Width = bounds.Width;
             _settings.Height = bounds.Height;
@@ -95,6 +108,7 @@ public partial class MainWindow : Window
             _settings.Mode = _vm.Mode.ToString();
             _settings.AngleMode = _vm.AngleModeLabel;
             _settings.ConverterCategory = _vm.SelectedCategory?.Key ?? _settings.ConverterCategory;
+            _settings.History = _vm.ExportHistoryForSettings().Select(h => new HistoryItemSetting { Expression = h.Expression, Result = h.Result }).ToList();
             SettingsService.Save(_settings);
         }
         catch { }
@@ -285,6 +299,10 @@ public partial class MainWindow : Window
     private void ConverterSpeed_Click(object sender, RoutedEventArgs e) => SetConverter("speed");
     private void ConverterArea_Click(object sender, RoutedEventArgs e) => SetConverter("area");
     private void ConverterVolume_Click(object sender, RoutedEventArgs e) => SetConverter("volume");
+    private void ConverterEnergy_Click(object sender, RoutedEventArgs e) => SetConverter("energy");
+    private void ConverterPressure_Click(object sender, RoutedEventArgs e) => SetConverter("pressure");
+    private void ConverterPower_Click(object sender, RoutedEventArgs e) => SetConverter("power");
+    private void ConverterAngle_Click(object sender, RoutedEventArgs e) => SetConverter("angle");
     private void DateCalc_Click(object sender, RoutedEventArgs e)
     {
         _vm.SetMode(CalculatorMode.DateCalculation);
@@ -464,6 +482,45 @@ public partial class MainWindow : Window
         GraphPlot.InvalidateVisual();
     }
 
+    private void GraphExportPng_Click(object sender, RoutedEventArgs e) => ExportGraphPng();
+
+    private void ExportGraphPng()
+    {
+        try
+        {
+            var dlg = new Microsoft.Win32.SaveFileDialog
+            {
+                Filter = "PNG Bild (*.png)|*.png",
+                FileName = "crispcalc-graph.png",
+                AddExtension = true,
+                DefaultExt = ".png"
+            };
+            if (dlg.ShowDialog(this) != true) return;
+
+            int width = Math.Max(1, (int)Math.Round(GraphPlot.ActualWidth));
+            int height = Math.Max(1, (int)Math.Round(GraphPlot.ActualHeight));
+            if (width <= 0 || height <= 0) return;
+
+            var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(width, height, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+            var dv = new System.Windows.Media.DrawingVisual();
+            using (var dc = dv.RenderOpen())
+            {
+                var vb = new System.Windows.Media.VisualBrush(GraphPlot);
+                dc.DrawRectangle(vb, null, new Rect(new Size(width, height)));
+            }
+            rtb.Render(dv);
+
+            var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
+            using var fs = System.IO.File.Create(dlg.FileName);
+            encoder.Save(fs);
+        }
+        catch
+        {
+            // ignore export errors (e.g. path not writable)
+        }
+    }
+
     private void ConvDigit_Click(object sender, RoutedEventArgs e)
     {
         if (sender is System.Windows.Controls.Button b && b.Content is string s)
@@ -482,10 +539,122 @@ public partial class MainWindow : Window
         ConvBottomBox.FontWeight = FontWeights.Normal;
     }
 
+    private void HotkeySettingChanged(object sender, RoutedEventArgs e)
+    {
+        if (HotkeyEnabledCheckBox == null) return;
+        _settings.HotkeyEnabled = HotkeyEnabledCheckBox.IsChecked == true;
+        _vm.SettingsStatusMessage = "";
+        if (_hwndSource != null)
+        {
+            RegisterGlobalHotkey();
+            SettingsService.Save(_settings);
+        }
+    }
     private void ConvBottom_GotFocus(object sender, RoutedEventArgs e)
     {
         _vm.ActivateConverterBottom();
         ConvBottomBox.FontWeight = FontWeights.SemiBold;
         ConvTopBox.FontWeight = FontWeights.Normal;
     }
+
+    private void MainWindow_SourceInitialized(object? sender, EventArgs e)
+    {
+        _hwndSource = (HwndSource?)PresentationSource.FromVisual(this);
+        _hwndSource?.AddHook(WndProc);
+        RegisterGlobalHotkey();
+    }
+
+    private void RegisterGlobalHotkey()
+    {
+        UnregisterGlobalHotkey();
+        if (!_settings.HotkeyEnabled) return;
+        try
+        {
+            var handle = new WindowInteropHelper(this).Handle;
+            if (handle == IntPtr.Zero) return;
+            uint modifiers = ParseHotkeyModifiers(_settings.HotkeyModifiers);
+            uint key = ParseHotkeyKey(_settings.HotkeyKey);
+            if (key == 0) { _vm.SettingsStatusMessage = "Globaler Hotkey: ungültige Taste."; return; }
+            _hotkeyRegistered = RegisterHotKey(handle, HotkeyId, modifiers, key);
+            if (!_hotkeyRegistered)
+                _vm.SettingsStatusMessage = "Globaler Hotkey konnte nicht registriert werden (evtl. belegt).";
+        }
+        catch
+        {
+            _vm.SettingsStatusMessage = "Globaler Hotkey konnte nicht registriert werden.";
+        }
+    }
+
+    private void UnregisterGlobalHotkey()
+    {
+        if (!_hotkeyRegistered) return;
+        try
+        {
+            var handle = new WindowInteropHelper(this).Handle;
+            if (handle != IntPtr.Zero)
+                UnregisterHotKey(handle, HotkeyId);
+        }
+        catch { }
+        _hotkeyRegistered = false;
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == WM_HOTKEY && wParam.ToInt32() == HotkeyId)
+        {
+            SummonWindow();
+            handled = true;
+        }
+        return IntPtr.Zero;
+    }
+
+    private void SummonWindow()
+    {
+        try
+        {
+            if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+            Show();
+            Activate();
+            Topmost = true;
+            Topmost = _vm.IsAlwaysOnTop;
+            Focus();
+        }
+        catch { }
+    }
+
+    private static uint ParseHotkeyModifiers(string? text)
+    {
+        uint mods = 0;
+        var t = (text ?? string.Empty).ToUpperInvariant();
+        if (t.Contains("ALT")) mods |= 0x0001;
+        if (t.Contains("CTRL") || t.Contains("CONTROL")) mods |= 0x0002;
+        if (t.Contains("SHIFT")) mods |= 0x0004;
+        if (t.Contains("WIN")) mods |= 0x0008;
+        return mods == 0 ? 0x0002 | 0x0001 : mods; // default Ctrl+Alt
+    }
+
+    private static uint ParseHotkeyKey(string? text)
+    {
+        var t = (text ?? string.Empty).Trim().ToUpperInvariant();
+        if (t.Length == 1)
+        {
+            char c = t[0];
+            if (c >= 'A' && c <= 'Z') return (uint)c;
+            if (c >= '0' && c <= '9') return (uint)c;
+        }
+        return t switch
+        {
+            "F1" => 0x70, "F2" => 0x71, "F3" => 0x72, "F4" => 0x73,
+            "F5" => 0x74, "F6" => 0x75, "F7" => 0x76, "F8" => 0x77,
+            "F9" => 0x78, "F10" => 0x79, "F11" => 0x7A, "F12" => 0x7B,
+            "SPACE" => 0x20,
+            _ => 0
+        };
+    }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 }

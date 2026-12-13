@@ -73,4 +73,42 @@ public class ProgrammerEngineTests
         Assert.Equal(2, eng.Evaluate("5 / 2"));
         Assert.Equal(1, eng.Evaluate("5 % 2"));
     }
+
+    [Fact]
+    public void RotateLeftRight_RespectWordSize()
+    {
+        var b = new ProgrammerEngine { WordSize = WordSize.Byte, ActiveBase = NumberBase.Decimal };
+        Assert.Equal(unchecked((long)(sbyte)0x80), b.RotateLeft(1, 7)); // 0x01 rol7 = 0x80
+        Assert.Equal(1, b.RotateRight(unchecked((long)(sbyte)0x80), 7));
+        Assert.Equal(2, b.RotateLeft(unchecked((long)(sbyte)0x80), 2)); // 10000000 rol1=00000001 rol2=00000010
+        Assert.Equal(1, b.RotateLeft(1, 8)); // full rotation
+    }
+
+    [Fact]
+    public void ByteSwap_WorksPerWordSize()
+    {
+        var w = new ProgrammerEngine { WordSize = WordSize.Word, ActiveBase = NumberBase.Hexadecimal };
+        Assert.Equal(unchecked((short)0x3412), (short)w.ByteSwap(0x1234));
+
+        var d = new ProgrammerEngine { WordSize = WordSize.DWord, ActiveBase = NumberBase.Hexadecimal };
+        Assert.Equal(unchecked((int)0x78563412), (int)d.ByteSwap(0x12345678));
+    }
+
+    [Fact]
+    public void UnsignedDecimal_Format()
+    {
+        var b = new ProgrammerEngine { WordSize = WordSize.Byte, ActiveBase = NumberBase.Decimal };
+        Assert.Equal("255", b.FormatUnsignedDecimal(-1));
+        Assert.Equal("-1", b.Format(-1, NumberBase.Decimal));
+    }
+
+    [Fact]
+    public void Evaluator_Supports_RolRorBswap()
+    {
+        var b = new ProgrammerEngine { WordSize = WordSize.Byte, ActiveBase = NumberBase.Decimal };
+        Assert.Equal(b.RotateLeft(1, 2), b.Evaluate("1 ROL 2"));
+        Assert.Equal(b.RotateRight(8, 1), b.Evaluate("8 ROR 1"));
+        var w = new ProgrammerEngine { WordSize = WordSize.Word, ActiveBase = NumberBase.Hexadecimal };
+        Assert.Equal(w.ByteSwap(0x1234), w.Evaluate("BSWAP 1234"));
+    }
 }

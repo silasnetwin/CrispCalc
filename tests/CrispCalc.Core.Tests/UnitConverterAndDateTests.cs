@@ -62,4 +62,36 @@ public class UnitConverterAndDateTests
         var r2 = DateCalculatorEngine.Add(new DateTime(2024, 3, 1), 0, 0, 2, subtract: true);
         Assert.Equal(new DateTime(2024, 2, 28), r2.Date);
     }
+
+    [Fact]
+    public void Energy_KWhToJoule()
+    {
+        var j = UnitConverterEngine.Convert("energy", "kWh", "J", 1m);
+        Assert.Equal(3_600_000m, j);
+    }
+
+    [Fact]
+    public void Pressure_BarPsi_And_Atm()
+    {
+        var psi = UnitConverterEngine.Convert("pressure", "bar", "psi", 1m);
+        Assert.True(Math.Abs(psi - 14.503773773m) < 0.000001m);
+        var pa = UnitConverterEngine.Convert("pressure", "atm", "Pa", 1m);
+        Assert.Equal(101325m, pa);
+    }
+
+    [Fact]
+    public void Power_KwToHpMetric()
+    {
+        var hp = UnitConverterEngine.Convert("power", "kW", "hp_metric", 1m);
+        Assert.True(Math.Abs(hp - 1.359621617m) < 0.000001m);
+    }
+
+    [Fact]
+    public void Angle_DegRadTurn()
+    {
+        var rad = UnitConverterEngine.Convert("angle", "deg", "rad", 180m);
+        Assert.True(Math.Abs(rad - 3.14159265358979323846m) < 0.000000001m);
+        var deg = UnitConverterEngine.Convert("angle", "turn", "deg", 0.5m);
+        Assert.Equal(180m, deg);
+    }
 }

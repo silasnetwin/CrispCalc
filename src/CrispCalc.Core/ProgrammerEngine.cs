@@ -43,6 +43,13 @@ public sealed class ProgrammerEngine
         return (masked ^ sign) - sign;
     }
 
+    public ulong UnsignedValue(long value)
+    {
+        int bits = (int)WordSize;
+        if (bits == 64) return unchecked((ulong)value);
+        return (ulong)(value & MaskForSize(WordSize));
+    }
+
     public long ToggleBit(long value, int bitIndex)
     {
         if (bitIndex < 0 || bitIndex >= (int)WordSize)
@@ -56,6 +63,52 @@ public sealed class ProgrammerEngine
         if (bitIndex < 0 || bitIndex >= 64) return false;
         if (bitIndex >= (int)WordSize) return false;
         return ((Normalize(value) >> bitIndex) & 1L) != 0;
+    }
+
+    public long RotateLeft(long value, int count)
+    {
+        int bits = (int)WordSize;
+        int n = ((count % bits) + bits) % bits;
+        if (n == 0) return Normalize(value);
+        ulong v = UnsignedValue(value);
+        if (bits == 64)
+        {
+            ulong r = (v << n) | (v >> (64 - n));
+            return Normalize(unchecked((long)r));
+        }
+        ulong mask = (ulong)MaskForSize(WordSize);
+        ulong r2 = ((v << n) | (v >> (bits - n))) & mask;
+        return Normalize(unchecked((long)r2));
+    }
+
+    public long RotateRight(long value, int count)
+    {
+        int bits = (int)WordSize;
+        int n = ((count % bits) + bits) % bits;
+        if (n == 0) return Normalize(value);
+        ulong v = UnsignedValue(value);
+        if (bits == 64)
+        {
+            ulong r = (v >> n) | (v << (64 - n));
+            return Normalize(unchecked((long)r));
+        }
+        ulong mask = (ulong)MaskForSize(WordSize);
+        ulong r2 = ((v >> n) | (v << (bits - n))) & mask;
+        return Normalize(unchecked((long)r2));
+    }
+
+    public long ByteSwap(long value)
+    {
+        ulong v = UnsignedValue(value);
+        ulong r = WordSize switch
+        {
+            WordSize.Byte => v & 0xFF,
+            WordSize.Word => ((v & 0x00FFUL) << 8) | ((v & 0xFF00UL) >> 8),
+            WordSize.DWord => ((v & 0x000000FFUL) << 24) | ((v & 0x0000FF00UL) << 8) | ((v & 0x00FF0000UL) >> 8) | ((v & 0xFF000000UL) >> 24),
+            WordSize.QWord => System.Buffers.Binary.BinaryPrimitives.ReverseEndianness(v),
+            _ => v
+        };
+        return Normalize(unchecked((long)r));
     }
 
     public long Parse(string text, NumberBase numberBase)
@@ -134,6 +187,8 @@ public sealed class ProgrammerEngine
             _ => v.ToString()
         };
     }
+
+    public string FormatUnsignedDecimal(long value) => UnsignedValue(value).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     private string FormatDecimal(long value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
