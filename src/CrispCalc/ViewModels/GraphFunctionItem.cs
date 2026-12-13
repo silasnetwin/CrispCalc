@@ -23,3 +23,5 @@ public sealed class GraphFunctionItem : ObservableObject
 }
 
 public sealed record GraphTableRow(string Function, string X, string Y);
+
+public sealed record TapeLine(string Expression, string Result, string Error);

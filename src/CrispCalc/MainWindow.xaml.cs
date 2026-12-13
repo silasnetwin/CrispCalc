@@ -69,6 +69,10 @@ public partial class MainWindow : Window
             if (_settings.History?.Count > 0)
                 _vm.LoadHistory(_settings.History.Select(h => (h.Expression, h.Result)));
             HotkeyEnabledCheckBox.IsChecked = _settings.HotkeyEnabled;
+            AccentModeSystemRadio.IsChecked = !string.Equals(_settings.AccentMode, "Custom", StringComparison.OrdinalIgnoreCase);
+            AccentModeCustomRadio.IsChecked = string.Equals(_settings.AccentMode, "Custom", StringComparison.OrdinalIgnoreCase);
+            AccentColorBox.Text = string.IsNullOrWhiteSpace(_settings.AccentColor) ? "#FF4CC2FF" : _settings.AccentColor;
+            AccentColorService.ApplyAccent(_settings.AccentMode, _settings.AccentColor);
 
             if (_settings.IsMaximized)
                 WindowState = WindowState.Maximized;
@@ -100,11 +104,21 @@ public partial class MainWindow : Window
             UnregisterGlobalHotkey();
             _hwndSource?.RemoveHook(WndProc);
             var bounds = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
-            _settings.Width = bounds.Width;
-            _settings.Height = bounds.Height;
-            _settings.Left = bounds.Left;
-            _settings.Top = bounds.Top;
-            _settings.IsMaximized = WindowState == WindowState.Maximized;
+            if (_vm.IsCompactOverlay)
+            {
+                _settings.CompactWidth = bounds.Width;
+                _settings.CompactHeight = bounds.Height;
+                _settings.CompactLeft = bounds.Left;
+                _settings.CompactTop = bounds.Top;
+            }
+            else
+            {
+                _settings.Width = bounds.Width;
+                _settings.Height = bounds.Height;
+                _settings.Left = bounds.Left;
+                _settings.Top = bounds.Top;
+                _settings.IsMaximized = WindowState == WindowState.Maximized;
+            }
             _settings.Mode = _vm.Mode.ToString();
             _settings.AngleMode = _vm.AngleModeLabel;
             _settings.ConverterCategory = _vm.SelectedCategory?.Key ?? _settings.ConverterCategory;
@@ -126,6 +140,7 @@ public partial class MainWindow : Window
                 ApplyModeWindowSize();
                 break;
             case "DateCalculation": _vm.SetMode(CalculatorMode.DateCalculation); ApplyModeWindowSize(); break;
+            case "Tape": _vm.SetMode(CalculatorMode.Tape); ApplyModeWindowSize(); break;
             default: _vm.SetMode(CalculatorMode.Standard); ApplyModeWindowSize(); break;
         }
     }
@@ -214,23 +229,36 @@ public partial class MainWindow : Window
             HistoryPanel.Visibility = Visibility.Collapsed;
             _lastNormalWidth = Width;
             _lastNormalHeight = Height;
+            _settings.Width = Width;
+            _settings.Height = Height;
+            _settings.Left = Left;
+            _settings.Top = Top;
             MinWidth = 280;
-            MinHeight = 360;
-            Width = 320;
-            Height = 460;
+            MinHeight = 320;
+            Width = _settings.CompactWidth > 200 ? _settings.CompactWidth : 320;
+            Height = _settings.CompactHeight > 200 ? _settings.CompactHeight : 420;
+            if (IsPositionOnScreen(_settings.CompactLeft, _settings.CompactTop, Width, Height))
+            {
+                Left = _settings.CompactLeft;
+                Top = _settings.CompactTop;
+            }
             Topmost = true;
             _vm.IsAlwaysOnTop = true;
             TopMostButton.Foreground = (System.Windows.Media.Brush)FindResource("AccentBrush");
         }
         else
         {
+            _settings.CompactWidth = Width;
+            _settings.CompactHeight = Height;
+            _settings.CompactLeft = Left;
+            _settings.CompactTop = Top;
             Topmost = false;
             _vm.IsAlwaysOnTop = false;
             TopMostButton.Foreground = (System.Windows.Media.Brush)FindResource("TextSecondaryBrush");
             MinWidth = 320;
             MinHeight = 480;
-            Width = _vm.IsScientificMode ? 760 : 380;
-            Height = _vm.IsScientificMode ? 620 : 600;
+            Width = _lastNormalWidth > 200 ? _lastNormalWidth : (_vm.IsScientificMode ? 760 : 380);
+            Height = _lastNormalHeight > 200 ? _lastNormalHeight : (_vm.IsScientificMode ? 620 : 600);
             if (_historyWasOpen)
                 HistoryPanel.Visibility = Visibility.Visible;
         }
@@ -310,6 +338,13 @@ public partial class MainWindow : Window
         ApplyModeWindowSize();
     }
 
+    private void TapeMode_Click(object sender, RoutedEventArgs e)
+    {
+        _vm.SetMode(CalculatorMode.Tape);
+        ModePopup.IsOpen = false;
+        ApplyModeWindowSize();
+    }
+
     private void Settings_Click(object sender, RoutedEventArgs e)
     {
         _vm.OpenSettings();
@@ -355,7 +390,7 @@ public partial class MainWindow : Window
             Topmost = false;
             TopMostButton.Foreground = (System.Windows.Media.Brush)FindResource("TextSecondaryBrush");
         }
-        else if (_vm.IsConverterMode || _vm.IsDateCalculationMode)
+        else if (_vm.IsConverterMode || _vm.IsDateCalculationMode || _vm.IsTapeMode)
         {
             MinWidth = 760;
             MinHeight = 560;
@@ -539,6 +574,22 @@ public partial class MainWindow : Window
         ConvBottomBox.FontWeight = FontWeights.Normal;
     }
 
+    private void AccentSettingChanged(object sender, RoutedEventArgs e)
+    {
+        if (AccentModeSystemRadio == null || AccentModeCustomRadio == null) return;
+        _settings.AccentMode = AccentModeCustomRadio.IsChecked == true ? "Custom" : "System";
+        _settings.AccentColor = AccentColorBox?.Text?.Trim() ?? "#FF4CC2FF";
+        AccentColorService.ApplyAccent(_settings.AccentMode, _settings.AccentColor);
+        if (_hwndSource != null) SettingsService.Save(_settings);
+    }
+
+    private void AccentApply_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.AccentMode = AccentModeCustomRadio.IsChecked == true ? "Custom" : "System";
+        _settings.AccentColor = AccentColorBox?.Text?.Trim() ?? "#FF4CC2FF";
+        AccentColorService.ApplyAccent(_settings.AccentMode, _settings.AccentColor);
+        SettingsService.Save(_settings);
+    }
     private void HotkeySettingChanged(object sender, RoutedEventArgs e)
     {
         if (HotkeyEnabledCheckBox == null) return;

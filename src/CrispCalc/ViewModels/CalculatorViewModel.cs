@@ -14,6 +14,7 @@ public enum CalculatorMode
     Graph,
     Converter,
     DateCalculation,
+    Tape,
     Settings
 }
 
@@ -96,6 +97,10 @@ public sealed class CalculatorViewModel : ObservableObject
         ExportGraphPngCommand = new RelayCommand(() => ExportGraphPngAction?.Invoke());
         CopyGraphTableCommand = new RelayCommand(CopyGraphTableToClipboard);
         NewGraphExpression = "sin(x)";
+        TapeLines = new ObservableCollection<TapeLine>();
+        RecalculateTapeCommand = new RelayCommand(RecalculateTape);
+        ClearTapeCommand = new RelayCommand(() => { TapeInput = string.Empty; TapeLines.Clear(); TapeTotal = "0"; TapeError = ""; });
+        CopyTapeCommand = new RelayCommand(CopyTapeToClipboard);
         GraphFunctions = new ObservableCollection<GraphFunctionItem>();
         _selectedCategory = UnitConverterEngine.Categories.First();
         _fromUnit = _selectedCategory.Units.First();
@@ -165,6 +170,7 @@ public sealed class CalculatorViewModel : ObservableObject
                 Raise(nameof(IsGraphMode));
                 Raise(nameof(IsConverterMode));
                 Raise(nameof(IsDateCalculationMode));
+                Raise(nameof(IsTapeMode));
                 Raise(nameof(IsSettingsMode));
                 Raise(nameof(ModeTitle));
                 Raise(nameof(IsBitKeypadVisible));
@@ -179,6 +185,7 @@ public sealed class CalculatorViewModel : ObservableObject
     public bool IsGraphMode => Mode == CalculatorMode.Graph;
     public bool IsConverterMode => Mode == CalculatorMode.Converter;
     public bool IsDateCalculationMode => Mode == CalculatorMode.DateCalculation;
+    public bool IsTapeMode => Mode == CalculatorMode.Tape;
     public bool IsSettingsMode => Mode == CalculatorMode.Settings;
     public string ModeTitle => Mode switch
     {
@@ -187,6 +194,7 @@ public sealed class CalculatorViewModel : ObservableObject
         CalculatorMode.Graph => "Grafik",
         CalculatorMode.Converter => SelectedCategory?.Name ?? "Umrechner",
         CalculatorMode.DateCalculation => "Datumsberechnung",
+        CalculatorMode.Tape => "Rechenstreifen",
         CalculatorMode.Settings => "Einstellungen",
         _ => "Standard"
     };
@@ -307,6 +315,9 @@ public sealed class CalculatorViewModel : ObservableObject
     public RelayCommand GenerateGraphTableCommand { get; }
     public RelayCommand ExportGraphPngCommand { get; }
     public RelayCommand CopyGraphTableCommand { get; }
+    public RelayCommand RecalculateTapeCommand { get; }
+    public RelayCommand ClearTapeCommand { get; }
+    public RelayCommand CopyTapeCommand { get; }
 
     public ObservableCollection<GraphFunctionItem> GraphFunctions { get; private set; } = new();
     public ObservableCollection<GraphTableRow> GraphTableRows { get; } = new();
@@ -318,6 +329,14 @@ public sealed class CalculatorViewModel : ObservableObject
     public string GraphTableStep { get => _graphTableStep; set => SetProperty(ref _graphTableStep, value); }
     public Action? ExportGraphPngAction { get; set; }
     public Func<string?>? SaveGraphPngPathAction { get; set; }
+
+    public ObservableCollection<TapeLine> TapeLines { get; private set; } = new();
+    private string _tapeInput = "12.50\n3.20\n-1.00";
+    private string _tapeTotal = "0";
+    private string _tapeError = "";
+    public string TapeInput { get => _tapeInput; set => SetProperty(ref _tapeInput, value); }
+    public string TapeTotal { get => _tapeTotal; private set => SetProperty(ref _tapeTotal, value); }
+    public string TapeError { get => _tapeError; private set => SetProperty(ref _tapeError, value); }
     private string _newGraphExpression = "sin(x)";
     private CalculatorMode _modeBeforeSettings = CalculatorMode.Standard;
     public string NewGraphExpression { get => _newGraphExpression; set => SetProperty(ref _newGraphExpression, value); }
@@ -381,6 +400,42 @@ public sealed class CalculatorViewModel : ObservableObject
             sb.AppendLine($"{row.Function}\t{row.X}\t{row.Y}");
         CopyToClipboardAction?.Invoke(sb.ToString());
     }
+    public void RecalculateTape()
+    {
+        TapeLines.Clear();
+        decimal total = 0m;
+        TapeError = "";
+        var lines = (TapeInput ?? string.Empty).Replace("\r\n", "\n").Split('\n');
+        foreach (var raw in lines)
+        {
+            var line = raw.Trim();
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            try
+            {
+                // Allow lines like "+ 2" by treating leading +/- as continuation from 0
+                string expr = line;
+                decimal value = new ExpressionEvaluator(AngleMode).Evaluate(expr);
+                total += value;
+                TapeLines.Add(new TapeLine(line, CalculatorEngine.FormatResult(value), ""));
+            }
+            catch (Exception ex)
+            {
+                TapeLines.Add(new TapeLine(line, "?", ex.Message));
+                TapeError = "Einige Zeilen konnten nicht berechnet werden.";
+            }
+        }
+        TapeTotal = CalculatorEngine.FormatResult(total);
+    }
+
+    public void CopyTapeToClipboard()
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var line in TapeLines)
+            sb.AppendLine($"{line.Expression} = {line.Result}");
+        sb.AppendLine($"Summe = {TapeTotal}");
+        CopyToClipboardAction?.Invoke(sb.ToString());
+    }
+
     // -------- Converter --------
     public IReadOnlyList<UnitCategory> ConverterCategories => UnitConverterEngine.Categories;
     private UnitCategory? _selectedCategory;
@@ -829,7 +884,7 @@ public sealed class CalculatorViewModel : ObservableObject
         {
             IsBitKeypad = false;
         }
-        if (mode == CalculatorMode.Programmer || mode == CalculatorMode.Graph || mode == CalculatorMode.Converter || mode == CalculatorMode.DateCalculation)
+        if (mode == CalculatorMode.Programmer || mode == CalculatorMode.Graph || mode == CalculatorMode.Converter || mode == CalculatorMode.DateCalculation || mode == CalculatorMode.Tape)
         {
             if (IsCompactOverlay)
             {

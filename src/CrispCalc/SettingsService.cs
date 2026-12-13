@@ -17,6 +17,12 @@ public sealed class AppSettings
     public bool HotkeyEnabled { get; set; } = true;
     public string HotkeyModifiers { get; set; } = "Ctrl+Alt";
     public string HotkeyKey { get; set; } = "C";
+    public double CompactWidth { get; set; } = 320;
+    public double CompactHeight { get; set; } = 460;
+    public double CompactLeft { get; set; } = double.NaN;
+    public double CompactTop { get; set; } = double.NaN;
+    public string AccentMode { get; set; } = "System";
+    public string AccentColor { get; set; } = "#FF4CC2FF";
 }
 
 public sealed class HistoryItemSetting
