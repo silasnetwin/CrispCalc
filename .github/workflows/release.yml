@@ -39,7 +39,7 @@ jobs:
           Copy-Item "$out/CrispCalc.exe" "CrispCalc-win-x64-framework-dependent.exe" -Force
 
       - name: Upload release assets
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             CrispCalc-win-x64-framework-dependent.zip
